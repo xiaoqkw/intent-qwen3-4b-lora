@@ -1,0 +1,24 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Notebook cache
+.ipynb_checkpoints/
+
+# Training / export artifacts
+outputs/
+saves/
+
+# Offline evaluation artifacts
+eval/
+eval_test_*.png
+
+# LLaMA Board cache
+llamaboard_cache/
+
+# Logs
+*.log
+e4280071dba4253ac633bf0fd783051.jpg
+AGENTS.md
+CLAUDE.md
+data_bak/

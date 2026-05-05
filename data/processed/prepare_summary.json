@@ -1,0 +1,9 @@
+{
+  "source": "huggingface",
+  "label_field": "label_text",
+  "counts": {
+    "train": 11514,
+    "validation": 2033,
+    "test": 2974
+  }
+}
