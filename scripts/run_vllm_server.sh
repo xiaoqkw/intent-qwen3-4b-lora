@@ -8,6 +8,7 @@ PORT="${PORT:-8000}"
 DTYPE="${DTYPE:-auto}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-2048}"
 GPU_MEMORY_UTILIZATION="${GPU_MEMORY_UTILIZATION:-0.90}"
+export PYTHONPATH="${PWD}${PYTHONPATH:+:${PYTHONPATH}}"
 
 echo "Starting vLLM server..."
 echo "MODEL_PATH=${MODEL_PATH}"
@@ -15,7 +16,7 @@ echo "SERVED_MODEL_NAME=${SERVED_MODEL_NAME}"
 echo "HOST=${HOST}"
 echo "PORT=${PORT}"
 
-vllm serve "${MODEL_PATH}" \
+python scripts/run_vllm_server.py "${MODEL_PATH}" \
   --served-model-name "${SERVED_MODEL_NAME}" \
   --host "${HOST}" \
   --port "${PORT}" \

@@ -28,7 +28,7 @@
 - 构建独立离线评测脚本，覆盖 exact match accuracy、macro-F1、weighted-F1、逐类指标、混淆矩阵和 bad case 明细。
 - 对验证集进行完整错误归因，定位 `general_quirky`、`qa_factoid`、`calendar_query`、`news_query` 等边界模糊类。
 - 做了定向数据治理消融实验，发现局部边界类可改善，但整体 macro-F1 小幅下降，进一步验证瓶颈主要来自标签体系一致性和长尾分布，而非单纯训练参数。
-- 完成 merge/export 与 vLLM OpenAI-compatible 服务验证，可作为任务型对话系统的轻量技能路由 demo。
+- 完成 merge/export、vLLM OpenAI-compatible 服务验证和 EvalScope 并发压测，可作为任务型对话系统的轻量技能路由 demo。
 
 ## 任务定义
 
@@ -70,7 +70,7 @@ transport / weather
   -> bad case 归因与数据治理实验
   -> 测试集最终评估
   -> merge/export
-  -> vLLM 服务化与技能路由 demo
+  -> vLLM 服务化、压测与技能路由 demo
 ```
 
 关键训练配置：
@@ -199,6 +199,40 @@ transport / weather
 
 因此，本项目的主要瓶颈是 intent ontology 的一致性、长尾样本和相邻意图的业务边界。
 
+## 服务化压测
+
+使用 vLLM 部署 merge 后模型，并通过 EvalScope 对 OpenAI-compatible `/v1/chat/completions` 接口进行并发压测。
+
+压测产物：
+
+- `scripts/run_evalscope_perf.sh`
+- `benchmarks/evalscope/utterances.txt`
+- `benchmarks/evalscope/query_template.json`
+- `eval/evalscope_perf/20260507_020347/intent-qwen3-4b/performance_summary.txt`
+
+压测设置：
+
+- API: OpenAI-compatible chat completions
+- Model: `intent-qwen3-4b`
+- Hardware: single `NVIDIA GeForce RTX 5090` GPU, `32GB` VRAM
+- Driver / CUDA: `580.76.05` / `13.0`
+- Dataset: line-by-line utterance benchmark
+- Max tokens: `64`
+- Temperature: `0`
+- Concurrency: `1 / 4 / 8 / 16 / 32`
+
+核心结果：
+
+| Concurrency | Requests | RPS | Avg Latency | P99 Latency | Avg TTFT | Gen. toks/s | Success |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 10 | `2.30` | `0.434s` | `0.472s` | `0.062s` | `135.71` | `100%` |
+| 4 | 40 | `7.99` | `0.484s` | `0.624s` | `0.080s` | `470.20` | `100%` |
+| 8 | 80 | `13.89` | `0.550s` | `0.682s` | `0.108s` | `817.24` | `100%` |
+| 16 | 160 | `26.65` | `0.586s` | `0.796s` | `0.138s` | `1570.63` | `100%` |
+| 32 | 320 | `47.26` | `0.647s` | `0.987s` | `0.195s` | `2732.53` | `100%` |
+
+结论：在并发 32 下服务吞吐达到 `47.26 req/s`，平均延迟 `0.647s`，成功率 `100%`；压测报告显示当前配置尚未达到明显瓶颈，可进一步测试更高并发或结合业务延迟约束设置限流策略。
+
 ## 应用 Demo
 
 项目完成了轻量技能路由 demo，用于说明模型在任务型对话系统中的落点：
@@ -220,7 +254,7 @@ utterance
   "intent": "alarm_set",
   "domain": "alarm",
   "route": "AlarmSkill",
-  "mock_action": "set_alarm"
+  "mock_action": "create_alarm"
 }
 ```
 
@@ -236,6 +270,8 @@ utterance
 
 ```text
 lora_project/
+├─ benchmarks/
+│  └─ evalscope/              # EvalScope 压测输入和请求模板
 ├─ configs/                  # 训练与导出配置
 ├─ data/
 │  ├─ dataset_info.json       # LLaMA-Factory 数据集注册
@@ -246,13 +282,18 @@ lora_project/
 │  ├─ cleanup_*.py            # 数据治理实验脚本
 │  ├─ export_merged_model.sh  # LoRA merge/export
 │  ├─ run_vllm_server.sh      # vLLM 服务启动
-│  └─ test_vllm_openai.py     # OpenAI-compatible 接口测试
+│  ├─ run_vllm_server.py      # vLLM 兼容启动入口
+│  ├─ run_evalscope_perf.sh   # EvalScope 并发压测
+│  ├─ test_vllm_openai.py     # OpenAI-compatible 接口测试
+│  └─ demo_skill_router.py    # 技能路由 demo
 ├─ eval/
 │  └─ intent_eval_merged/     # 最终测试集评测结果
+│  └─ evalscope_perf/         # 服务化压测摘要结果
 ├─ analysis/                  # 验证集争议样本和 bad case 分析
 ├─ outputs/                   # 训练/导出产物
 ├─ environment.yml
 ├─ environment_vllm.yml
+├─ sitecustomize.py           # vLLM tokenizer 兼容补丁
 ├─ README_OPERATIONS.md       # 完整操作手册
 └─ README_QUICKSTART.md       # 操作手册备份
 ```
@@ -307,6 +348,13 @@ python scripts/evaluate_intent.py \
 bash scripts/run_vllm_server.sh outputs/qwen3_4b_lora_server_merged intent-qwen3-4b
 ```
 
+说明：
+
+- 当前启动脚本会通过 `run_vllm_server.py` 和 `sitecustomize.py` 注入 tokenizer
+  兼容补丁，避免 `Qwen2Tokenizer has no attribute all_special_tokens_extended`
+- `test_vllm_openai.py` 和 `demo_skill_router.py` 默认传
+  `chat_template_kwargs={"enable_thinking": false}`，避免服务侧输出 `<think>`
+
 ```bash
 python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
 ```
@@ -333,6 +381,20 @@ python scripts/demo_skill_router.py --text "把客厅灯调暗一点"
   "route": "SmartHomeSkill",
   "mock_action": "adjust_light_brightness_down"
 }
+```
+
+运行 EvalScope 压测：
+
+```bash
+pip install "evalscope[perf]" -U
+bash scripts/run_evalscope_perf.sh
+```
+
+默认读取：
+
+```text
+benchmarks/evalscope/utterances.txt
+benchmarks/evalscope/query_template.json
 ```
 
 ## 项目结论

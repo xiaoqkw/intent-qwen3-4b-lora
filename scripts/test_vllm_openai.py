@@ -31,6 +31,7 @@ def main() -> None:
         "temperature": 0.0,
         "top_p": 1.0,
         "max_tokens": 64,
+        "chat_template_kwargs": {"enable_thinking": False},
     }
 
     response = requests.post(

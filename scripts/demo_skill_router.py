@@ -245,6 +245,7 @@ def build_payload(text: str, model: str) -> dict:
         "temperature": 0.0,
         "top_p": 1.0,
         "max_tokens": 64,
+        "chat_template_kwargs": {"enable_thinking": False},
     }
 
 

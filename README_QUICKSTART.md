@@ -359,24 +359,13 @@ python scripts/evaluate_intent.py \
 部署脚本：
 
 - `scripts/run_vllm_server.sh`
+- `scripts/run_vllm_server.py`
 - `scripts/test_vllm_openai.py`
 
 启动服务：
 
 ```bash
 bash scripts/run_vllm_server.sh outputs/qwen3_4b_lora_server_merged intent-qwen3-4b
-```
-
-或直接：
-
-```bash
-vllm serve outputs/qwen3_4b_lora_server_merged \
-  --served-model-name intent-qwen3-4b \
-  --host 0.0.0.0 \
-  --port 8000 \
-  --dtype auto \
-  --max-model-len 2048 \
-  --gpu-memory-utilization 0.90
 ```
 
 测试 OpenAI 兼容接口：
@@ -396,6 +385,11 @@ python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
 - 使用 merge 后模型目录
 - 保持与训练一致的 `messages` 风格输入
 - 线上建议固定 `temperature=0`
+- 当前默认通过 `scripts/run_vllm_server.py` 注入 tokenizer 兼容补丁，避免
+  `Qwen2Tokenizer has no attribute all_special_tokens_extended`
+- `environment_vllm.yml` 已显式约束 `transformers>=4.55.2,<5`
+- `scripts/test_vllm_openai.py` 和 `scripts/demo_skill_router.py` 默认传
+  `chat_template_kwargs={"enable_thinking": false}`
 
 ## 7. 中文语音助手技能路由 Demo
 
@@ -416,6 +410,7 @@ python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
 - 默认模型名：`intent-qwen3-4b`
 - 示例服务启动命令使用 `outputs/qwen3_4b_lora_server_merged`
 - 不使用 `outputs_v2/*`
+- 默认关闭 thinking，避免在线服务输出 `<think>`
 
 先启动服务：
 

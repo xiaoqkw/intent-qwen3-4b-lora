@@ -1,0 +1,19 @@
+{
+    "Time taken for tests (s)": 6.771,
+    "Number of concurrency": 32,
+    "Request rate (req/s)": -1,
+    "Total requests": 320,
+    "Succeed requests": 320,
+    "Failed requests": 0,
+    "Request throughput (req/s)": 47.2603,
+    "Average latency (s)": 0.6472,
+    "Average input tokens per request": 17.5,
+    "Output token throughput (tok/s)": 2732.5317,
+    "Total token throughput (tok/s)": 3559.587,
+    "Average time to first token (s)": 0.1947,
+    "Average time per output token (s)": 0.0079,
+    "Average inter-token latency (s)": 0.0134,
+    "Average output tokens per request": 57.8188,
+    "Average decoded tokens per iter (tok/iter)": 1.7896,
+    "Approx speculative decoding acceptance rate": 0.4412
+}

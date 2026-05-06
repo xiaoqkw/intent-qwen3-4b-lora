@@ -76,3 +76,14 @@ eval/*
 
 eval/**/predictions.jsonl
 eval/**/*debug*/
+
+!eval/evalscope_perf/
+!eval/evalscope_perf/**/
+!eval/evalscope_perf/**/performance_summary.txt
+!eval/evalscope_perf/**/benchmark_summary.json
+!eval/evalscope_perf/**/benchmark_percentile.json
+!eval/evalscope_perf/**/benchmark_args.json
+eval/evalscope_perf/**/*.db
+eval/evalscope_perf/**/*.html
+eval/evalscope_perf/**/*.log
+eval/evalscope_perf/**/.ipynb_checkpoints/
