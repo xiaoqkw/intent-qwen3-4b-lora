@@ -2,7 +2,7 @@
 
 本项目面向中文任务型对话系统中的 NLU 前置模块：将用户口语化请求解析为标准化 intent，并作为后续业务技能路由的输入。
 
-核心目标不是生成长文本，而是稳定完成：
+核心目标为稳定完成：
 
 ```text
 用户自然语言 -> {"intent": "..."} -> domain/skill router -> 业务模块
@@ -197,7 +197,7 @@ transport / weather
 更干净的新训练边界反而可能造成分布偏移。
 ```
 
-因此，本项目的主要瓶颈不是 LoRA 参数，而是 intent ontology 的一致性、长尾样本和相邻意图的业务边界。
+因此，本项目的主要瓶颈是 intent ontology 的一致性、长尾样本和相邻意图的业务边界。
 
 ## 应用 Demo
 
@@ -228,6 +228,9 @@ utterance
 
 - `scripts/run_vllm_server.sh`
 - `scripts/test_vllm_openai.py`
+- `scripts/demo_skill_router.py`
+
+说明：仓库不上传 LoRA adapter、merged model 或 checkpoint。需要先按 `configs/export_merge_qwen3_4b.yaml` 在本地导出 merge 后模型，再启动 vLLM 服务运行 demo。
 
 ## 项目结构
 
@@ -257,6 +260,8 @@ lora_project/
 ## Quick Start
 
 完整环境和操作细节见 `README_OPERATIONS.md`。下面只保留主流程命令。
+
+注意：展示仓库只保留源码、配置、数据、评测摘要和分析产物；模型权重、checkpoint、merged model、完整预测明细和日志不会上传。下面涉及 `outputs/qwen3_4b_lora_server_merged` 的命令，需要先在本地完成训练和导出。
 
 准备数据：
 
@@ -312,11 +317,29 @@ python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
 {"intent": "alarm_set"}
 ```
 
-## 可讲述的项目结论
+运行技能路由 demo：
 
-这个项目的关键收获是：对于任务型对话 NLU，模型微调只是闭环的一部分。最终效果更多受标签体系设计、相邻意图边界、长尾分布和评测规范影响。
+```bash
+python scripts/demo_skill_router.py --text "把客厅灯调暗一点"
+```
 
-在本项目中，模型已经基本解决输出协议问题，最终错误主要来自真实语义边界：
+预期输出类似：
+
+```json
+{
+  "utterance": "把客厅灯调暗一点",
+  "intent": "iot_hue_lightdim",
+  "domain": "iot",
+  "route": "SmartHomeSkill",
+  "mock_action": "adjust_light_brightness_down"
+}
+```
+
+## 项目结论
+
+对于任务型对话 NLU，模型微调只是闭环的一部分。最终效果更多受标签体系设计、相邻意图边界、长尾分布和评测规范影响。
+
+在本项目中，最终错误主要来自真实语义边界：
 
 - `general_quirky` 兜底类过宽；
 - `calendar_query` 与日程创建、时间查询、列表查询重叠；
@@ -324,7 +347,7 @@ python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
 - `play_radio / play_music` 等媒体子类边界接近；
 - `takeaway_order / takeaway_query` 需要更明确的动作定义。
 
-后续更有效的方向不是继续盲目清洗单个 split，而是：
+后续优化方向为：
 
 - 统一 train / validation / test 的标注规范；
 - 将 60 类 intent 改成 `domain -> intent` 两阶段分类；
