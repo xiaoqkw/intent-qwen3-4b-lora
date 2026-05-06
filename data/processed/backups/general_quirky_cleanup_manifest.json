@@ -1,0 +1,192 @@
+{
+  "backup_dir": "/root/autodl-tmp/lora_project/data/processed/backups/general_quirky_cleanup_20260506",
+  "train_optimization_by_cause": {
+    "label_too_broad": {
+      "relabeled": [
+        {
+          "text": "为什么我的城市下这么多雪",
+          "old_intent": "general_quirky",
+          "new_intent": "weather_query",
+          "reason_category": "label_too_broad",
+          "reason": "明确询问天气成因，属于天气查询。"
+        },
+        {
+          "text": "olly 给我安吉丽娜朱莉最新的消息",
+          "old_intent": "general_quirky",
+          "new_intent": "news_query",
+          "reason_category": "label_too_broad",
+          "reason": "明确请求人物最近消息，属于新闻查询。"
+        },
+        {
+          "text": "告诉我你知道的刘涛的最近的消息",
+          "old_intent": "general_quirky",
+          "new_intent": "news_query",
+          "reason_category": "label_too_broad",
+          "reason": "包含“最近的消息”这一强新闻触发模式。"
+        },
+        {
+          "text": "多说一点关于郑和的事",
+          "old_intent": "general_quirky",
+          "new_intent": "qa_factoid",
+          "reason_category": "label_too_broad",
+          "reason": "明确请求人物知识信息，属于 factoid 问答。"
+        }
+      ],
+      "added": [
+        {
+          "text": "帮我看下今天的日程",
+          "intent": "calendar_query",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "今天还有哪些会议安排",
+          "intent": "calendar_query",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "为什么这几天总下雪",
+          "intent": "weather_query",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "公寓里现在多少度",
+          "intent": "weather_query",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "告诉我最近的娱乐新闻",
+          "intent": "news_query",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "安吉丽娜朱莉最近有什么新闻",
+          "intent": "news_query",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "这个词是什么意思",
+          "intent": "qa_definition",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "给我讲讲郑和的生平",
+          "intent": "qa_factoid",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "最近上映的电影有什么推荐",
+          "intent": "recommendation_movies",
+          "reason_category": "label_too_broad"
+        },
+        {
+          "text": "今晚适合做什么菜",
+          "intent": "cooking_recipe",
+          "reason_category": "label_too_broad"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "ontology_overlap": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "列一个买菜需要的食材清单",
+          "intent": "lists_createoradd",
+          "reason_category": "ontology_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "annotation_noise": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "我今天会议很多",
+          "intent": "general_quirky",
+          "reason_category": "annotation_noise"
+        },
+        {
+          "text": "今天是个大晴天",
+          "intent": "general_quirky",
+          "reason_category": "annotation_noise"
+        },
+        {
+          "text": "刚才被雨淋了一身",
+          "intent": "general_quirky",
+          "reason_category": "annotation_noise"
+        }
+      ],
+      "removed": [
+        {
+          "text": "请告诉我今天的情况",
+          "old_intent": "calendar_set",
+          "reason_category": "annotation_noise",
+          "reason": "当前标签明显不一致，且句子本身仍然歧义，本轮不保留为监督样本。"
+        }
+      ],
+      "skipped": []
+    },
+    "ambiguous_utterance": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "猜猜我今天碰上了什么事",
+          "intent": "general_quirky",
+          "reason_category": "ambiguous_utterance"
+        },
+        {
+          "text": "电影这个话题",
+          "intent": "general_quirky",
+          "reason_category": "ambiguous_utterance"
+        }
+      ],
+      "removed": [
+        {
+          "text": "告诉我今天的情况",
+          "old_intent": "general_quirky",
+          "reason_category": "ambiguous_utterance",
+          "reason": "语义边界过宽，既可能落日程查询也可能落新闻查询，本轮不强行改标，直接从训练集移除。"
+        }
+      ],
+      "skipped": [
+        {
+          "text": "我今天发生了什么",
+          "reason_category": "ambiguous_utterance",
+          "reason": "既可理解为新闻式追问，也可理解为自我回顾，保留争议，不进入本轮训练修复。"
+        },
+        {
+          "text": "猜今天发生了什么",
+          "reason_category": "ambiguous_utterance",
+          "reason": "更接近开放闲聊触发，而不是稳定的新闻查询或任务请求。"
+        },
+        {
+          "text": "你永远也猜不到今天早些时候发生了什么",
+          "reason_category": "ambiguous_utterance",
+          "reason": "属于叙述型闲聊表达，本轮不改动。"
+        },
+        {
+          "text": "夜晚",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单词级输入，信息不足。"
+        },
+        {
+          "text": "回答",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单词级输入，缺少足够语义上下文。"
+        }
+      ]
+    },
+    "out_of_label_space": {
+      "relabeled": [],
+      "added": [],
+      "removed": [],
+      "skipped": []
+    }
+  },
+  "analysis": {
+    "disputed_validation_cases": "/root/autodl-tmp/lora_project/analysis/disputed_validation_cases.csv",
+    "disputed_validation_rule": "仅保留 official_label 可疑或需要二审的验证样本；可通过训练集归因优化解决的错误不直接复制验证集，而是基于归因构造训练数据。"
+  }
+}

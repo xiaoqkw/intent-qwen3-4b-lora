@@ -1,0 +1,5 @@
+{
+  "intent_exact_match_accuracy": 0.868175110673881,
+  "macro_f1": 0.8322758512266832,
+  "num_samples": 2033
+}

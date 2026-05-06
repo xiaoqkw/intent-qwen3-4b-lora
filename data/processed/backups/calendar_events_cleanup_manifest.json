@@ -1,0 +1,257 @@
+{
+  "backup_dir": "/root/autodl-tmp/lora_project/data/processed/backups/calendar_events_cleanup_20260506",
+  "target_intents": [
+    "calendar_query",
+    "recommendation_events"
+  ],
+  "train_optimization_by_cause": {
+    "query_vs_set_boundary": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "我后天下午还有会议安排吗",
+          "intent": "calendar_query",
+          "reason_category": "query_vs_set_boundary"
+        },
+        {
+          "text": "帮我安排后天下午的会议",
+          "intent": "calendar_set",
+          "reason_category": "query_vs_set_boundary"
+        },
+        {
+          "text": "我下周三晚上的日程是什么",
+          "intent": "calendar_query",
+          "reason_category": "query_vs_set_boundary"
+        },
+        {
+          "text": "提醒我下周三晚上开会",
+          "intent": "calendar_set",
+          "reason_category": "query_vs_set_boundary"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "calendar_vs_event_info_overlap": {
+      "relabeled": [
+        {
+          "text": "看一下演出什么时候开始",
+          "old_intent": "calendar_query",
+          "new_intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap",
+          "reason": "询问公共演出的开始时间，更像活动信息查询而非个人日历查询。"
+        },
+        {
+          "text": "齐白石的展览何时举办",
+          "old_intent": "calendar_query",
+          "new_intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap",
+          "reason": "围绕展览举办时间的公共活动信息查询，边界应归 recommendation_events。"
+        },
+        {
+          "text": "列出纽约的所有万圣节活动",
+          "old_intent": "calendar_query",
+          "new_intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap",
+          "reason": "核心是检索城市公共活动，不应由 calendar_query 承接。"
+        },
+        {
+          "text": "告诉我即将到来的二零一七年金鸡百花奖的细节",
+          "old_intent": "calendar_query",
+          "new_intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap",
+          "reason": "活动详情查询，不属于个人日历域。"
+        },
+        {
+          "text": "我想知道更多关于年度茶话会的细节",
+          "old_intent": "calendar_query",
+          "new_intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap",
+          "reason": "关注公共活动细节，应该与 recommendation_events 对齐。"
+        }
+      ],
+      "added": [
+        {
+          "text": "这周附近有什么艺术展",
+          "intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap"
+        },
+        {
+          "text": "这场公开讲座什么时候开始",
+          "intent": "recommendation_events",
+          "reason_category": "calendar_vs_event_info_overlap"
+        },
+        {
+          "text": "我下次和老板开会是什么时候",
+          "intent": "calendar_query",
+          "reason_category": "calendar_vs_event_info_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "calendar_vs_domain_schedule_overlap": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "高铁明天最早几点发车",
+          "intent": "transport_query",
+          "reason_category": "calendar_vs_domain_schedule_overlap"
+        },
+        {
+          "text": "这家公司是哪一年开业的",
+          "intent": "qa_factoid",
+          "reason_category": "calendar_vs_domain_schedule_overlap"
+        },
+        {
+          "text": "下周五的复诊预约在几点",
+          "intent": "calendar_query",
+          "reason_category": "calendar_vs_domain_schedule_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "events_vs_news_overlap": {
+      "relabeled": [
+        {
+          "text": "发生了什么",
+          "old_intent": "recommendation_events",
+          "new_intent": "news_query",
+          "reason_category": "events_vs_news_overlap",
+          "reason": "通用“发生了什么”表达更像新闻/时事查询，继续留在 recommendation_events 会污染事件推荐边界。"
+        },
+        {
+          "text": "这周我附近发生了什么",
+          "old_intent": "recommendation_events",
+          "new_intent": "news_query",
+          "reason_category": "events_vs_news_overlap",
+          "reason": "以“发生了什么”为核心，更接近本地新闻而不是活动推荐。"
+        },
+        {
+          "text": "附近发生的任何事件",
+          "old_intent": "recommendation_events",
+          "new_intent": "news_query",
+          "reason_category": "events_vs_news_overlap",
+          "reason": "语义核心仍是发生事件的查询，而非推荐参加的活动。"
+        },
+        {
+          "text": "这里正发什么事",
+          "old_intent": "recommendation_events",
+          "new_intent": "news_query",
+          "reason_category": "events_vs_news_overlap",
+          "reason": "虽是口语化表达，但语义属于“这里发生了什么事”。"
+        }
+      ],
+      "added": [
+        {
+          "text": "武汉今天有什么本地新闻",
+          "intent": "news_query",
+          "reason_category": "events_vs_news_overlap"
+        },
+        {
+          "text": "武汉这周有什么公开活动",
+          "intent": "recommendation_events",
+          "reason_category": "events_vs_news_overlap"
+        },
+        {
+          "text": "这周附近有什么演出活动",
+          "intent": "recommendation_events",
+          "reason_category": "events_vs_news_overlap"
+        },
+        {
+          "text": "今天本地出了什么新闻",
+          "intent": "news_query",
+          "reason_category": "events_vs_news_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "events_vs_movies_overlap": {
+      "relabeled": [
+        {
+          "text": "电影院最近有什么好剧吗",
+          "old_intent": "recommendation_events",
+          "new_intent": "recommendation_movies",
+          "reason_category": "events_vs_movies_overlap",
+          "reason": "影院、最近、好剧组合明显是电影推荐场景，不应由活动推荐类承接。"
+        }
+      ],
+      "added": [
+        {
+          "text": "今晚附近有什么戏剧演出",
+          "intent": "recommendation_events",
+          "reason_category": "events_vs_movies_overlap"
+        },
+        {
+          "text": "今晚有什么电影上映",
+          "intent": "recommendation_movies",
+          "reason_category": "events_vs_movies_overlap"
+        },
+        {
+          "text": "这周有哪些音乐会可以参加",
+          "intent": "recommendation_events",
+          "reason_category": "events_vs_movies_overlap"
+        },
+        {
+          "text": "电影院最近上映了哪些新片",
+          "intent": "recommendation_movies",
+          "reason_category": "events_vs_movies_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "events_vs_list_generation_overlap": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "神农架最近有什么值得参加的活动",
+          "intent": "recommendation_events",
+          "reason_category": "events_vs_list_generation_overlap"
+        },
+        {
+          "text": "给我列一个去神农架游玩的准备清单",
+          "intent": "lists_createoradd",
+          "reason_category": "events_vs_list_generation_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "ambiguous_or_low_quality_utterance": {
+      "relabeled": [],
+      "added": [],
+      "removed": [
+        {
+          "text": "请搜索当地活动",
+          "old_intent": "recommendation_events",
+          "reason_category": "ambiguous_or_low_quality_utterance",
+          "reason": "表达过于泛化，既不说明活动类型也缺少时空约束，保留会放大 recommendation_events 的兜底倾向。"
+        }
+      ],
+      "skipped": [
+        {
+          "text": "规划",
+          "reason_category": "ambiguous_or_low_quality_utterance",
+          "reason": "单词级输入，缺少任务目标和对象，不用训练样本强行教会模型映射到 calendar_query。"
+        },
+        {
+          "text": "细节",
+          "reason_category": "ambiguous_or_low_quality_utterance",
+          "reason": "碎片表达，跨多个域可成立，不适合用作稳定监督。"
+        },
+        {
+          "text": "那种旗帜骑行最好",
+          "reason_category": "ambiguous_or_low_quality_utterance",
+          "reason": "低质量样本，语义不完整，不据此构造训练集。"
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "disputed_validation_cases": "/root/autodl-tmp/lora_project/analysis/disputed_validation_cases.csv",
+    "disputed_validation_rule": "仅将 validation 中 official_label 可疑或 needs_second_review 的样本记入 disputed；训练集优化基于归因模式，而非直接复制 validation 原句。"
+  }
+}

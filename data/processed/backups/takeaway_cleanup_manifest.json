@@ -1,0 +1,197 @@
+{
+  "backup_dir": "/root/autodl-tmp/lora_project/data/processed/backups/takeaway_cleanup_20260506",
+  "target_intents": [
+    "takeaway_order",
+    "takeaway_query"
+  ],
+  "train_optimization_by_cause": {
+    "order_vs_query_boundary": {
+      "relabeled": [
+        {
+          "text": "可以点外卖食品的地方",
+          "old_intent": "takeaway_order",
+          "new_intent": "takeaway_query",
+          "reason_category": "order_vs_query_boundary",
+          "reason": "核心是在询问哪里能点，不是执行下单。"
+        },
+        {
+          "text": "我能点外卖吗",
+          "old_intent": "takeaway_order",
+          "new_intent": "takeaway_query",
+          "reason_category": "order_vs_query_boundary",
+          "reason": "表达的是可用性查询，边界应归 takeaway_query。"
+        }
+      ],
+      "added": [
+        {
+          "text": "这家店现在能点外卖吗",
+          "intent": "takeaway_query",
+          "reason_category": "order_vs_query_boundary"
+        },
+        {
+          "text": "帮我从这家店点一份炒饭",
+          "intent": "takeaway_order",
+          "reason_category": "order_vs_query_boundary"
+        },
+        {
+          "text": "订单已经下成功了吗",
+          "intent": "takeaway_query",
+          "reason_category": "order_vs_query_boundary"
+        },
+        {
+          "text": "现在帮我提交这个外卖订单",
+          "intent": "takeaway_order",
+          "reason_category": "order_vs_query_boundary"
+        },
+        {
+          "text": "我的外卖什么时候送到",
+          "intent": "takeaway_query",
+          "reason_category": "order_vs_query_boundary"
+        },
+        {
+          "text": "给我下一单宫保鸡丁外卖",
+          "intent": "takeaway_order",
+          "reason_category": "order_vs_query_boundary"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "takeaway_vs_location_overlap": {
+      "relabeled": [
+        {
+          "text": "找到最近的有外卖服务点梅江饭店",
+          "old_intent": "takeaway_order",
+          "new_intent": "recommendation_locations",
+          "reason_category": "takeaway_vs_location_overlap",
+          "reason": "句子核心是找店/找服务点，应归 recommendation_locations。"
+        },
+        {
+          "text": "打电话给最近的墨西哥餐厅",
+          "old_intent": "takeaway_order",
+          "new_intent": "recommendation_locations",
+          "reason_category": "takeaway_vs_location_overlap",
+          "reason": "缺少下单内容，更像找最近的店。"
+        },
+        {
+          "text": "给我今天能提供最好比萨的店",
+          "old_intent": "takeaway_order",
+          "new_intent": "recommendation_locations",
+          "reason_category": "takeaway_vs_location_overlap",
+          "reason": "是在找店而不是下单。"
+        }
+      ],
+      "added": [
+        {
+          "text": "最近能送墨西哥菜的店在哪里",
+          "intent": "recommendation_locations",
+          "reason_category": "takeaway_vs_location_overlap"
+        },
+        {
+          "text": "帮我从最近那家墨西哥店点一份卷饼",
+          "intent": "takeaway_order",
+          "reason_category": "takeaway_vs_location_overlap"
+        },
+        {
+          "text": "附近有哪些能送披萨的餐厅",
+          "intent": "recommendation_locations",
+          "reason_category": "takeaway_vs_location_overlap"
+        },
+        {
+          "text": "从附近那家披萨店订一个大号海鲜披萨",
+          "intent": "takeaway_order",
+          "reason_category": "takeaway_vs_location_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "takeaway_vs_menu_info_overlap": {
+      "relabeled": [
+        {
+          "text": "打开外卖菜单",
+          "old_intent": "takeaway_order",
+          "new_intent": "takeaway_query",
+          "reason_category": "takeaway_vs_menu_info_overlap",
+          "reason": "看菜单属于菜单/信息查询，不是实际下单动作。"
+        },
+        {
+          "text": "调出最近的墨西哥餐厅的菜单",
+          "old_intent": "takeaway_order",
+          "new_intent": "takeaway_query",
+          "reason_category": "takeaway_vs_menu_info_overlap",
+          "reason": "调菜单是查信息，不是下单。"
+        }
+      ],
+      "added": [
+        {
+          "text": "把这家店的菜单打开给我看",
+          "intent": "takeaway_query",
+          "reason_category": "takeaway_vs_menu_info_overlap"
+        },
+        {
+          "text": "按照这家店的菜单给我点一份双人套餐",
+          "intent": "takeaway_order",
+          "reason_category": "takeaway_vs_menu_info_overlap"
+        },
+        {
+          "text": "今天他们家有什么汤",
+          "intent": "takeaway_query",
+          "reason_category": "takeaway_vs_menu_info_overlap"
+        },
+        {
+          "text": "帮我下单他们家的番茄牛腩面",
+          "intent": "takeaway_order",
+          "reason_category": "takeaway_vs_menu_info_overlap"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "out_of_domain_or_bad_label": {
+      "relabeled": [],
+      "added": [],
+      "removed": [
+        {
+          "text": "打开美团",
+          "old_intent": "takeaway_order",
+          "reason_category": "out_of_domain_or_bad_label",
+          "reason": "打开应用不等于执行外卖下单，保留会污染 takeaway_order 的动作边界。"
+        },
+        {
+          "text": "给餐厅写评论",
+          "old_intent": "takeaway_query",
+          "reason_category": "out_of_domain_or_bad_label",
+          "reason": "写评论既不是下单也不是订单/菜单查询，当前标签空间下保留价值很低。"
+        }
+      ],
+      "skipped": []
+    },
+    "ambiguous_or_low_actionability_request": {
+      "relabeled": [],
+      "added": [],
+      "removed": [],
+      "skipped": [
+        {
+          "text": "确认订单",
+          "reason_category": "ambiguous_or_low_actionability_request",
+          "reason": "既可能表示确认下单，也可能表示查询订单确认状态，本轮不据此构造训练样本。"
+        },
+        {
+          "text": "给我看看附近的外送",
+          "reason_category": "ambiguous_or_low_actionability_request",
+          "reason": "更像浏览可点外卖对象，动作不足，不直接映射到下单类。"
+        },
+        {
+          "text": "附近有什么地方我可以点外卖",
+          "reason_category": "ambiguous_or_low_actionability_request",
+          "reason": "明显是可点餐地点查询，不需要通过复制 validation 来补样。"
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "disputed_validation_cases": "/root/autodl-tmp/lora_project/analysis/disputed_validation_cases.csv",
+    "disputed_validation_rule": "只记录 official_label 可疑或 needs_second_review 的 validation 样本；训练集优化基于模式归因，不直接复制 validation 原句。"
+  }
+}

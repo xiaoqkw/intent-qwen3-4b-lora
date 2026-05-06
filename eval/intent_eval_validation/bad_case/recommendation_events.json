@@ -1,0 +1,65 @@
+[
+  {
+    "index": 937,
+    "user": "请识别这句话的意图类别：\n今晚剧院上演的是谁",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"recommendation_movies\"}",
+    "parsed_intent": "recommendation_movies",
+    "predicted_intent": "recommendation_movies",
+    "is_correct": false
+  },
+  {
+    "index": 961,
+    "user": "请识别这句话的意图类别：\n那次活动发生了什么事",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"calendar_query\"}",
+    "parsed_intent": "calendar_query",
+    "predicted_intent": "calendar_query",
+    "is_correct": false
+  },
+  {
+    "index": 1027,
+    "user": "请识别这句话的意图类别：\n搜索特定日期最近发生的事情",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 1396,
+    "user": "请识别这句话的意图类别：\n游玩神农架国家公园的时候列一个游玩清单",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"lists_createoradd\"}",
+    "parsed_intent": "lists_createoradd",
+    "predicted_intent": "lists_createoradd",
+    "is_correct": false
+  },
+  {
+    "index": 1397,
+    "user": "请识别这句话的意图类别：\n当我游玩神农架国家公园时应该做哪些事",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"general_quirky\"}",
+    "parsed_intent": "general_quirky",
+    "predicted_intent": "general_quirky",
+    "is_correct": false
+  },
+  {
+    "index": 1411,
+    "user": "请识别这句话的意图类别：\n那种旗帜骑行最好",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"general_quirky\"}",
+    "parsed_intent": "general_quirky",
+    "predicted_intent": "general_quirky",
+    "is_correct": false
+  },
+  {
+    "index": 1414,
+    "user": "请识别这句话的意图类别：\n武汉市发生了什么事",
+    "gold_intent": "recommendation_events",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  }
+]

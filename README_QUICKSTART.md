@@ -1,0 +1,482 @@
+# Intent LoRA Project
+
+基于 `SetFit/amazon_massive_intent_zh-CN` 的中文意图识别 LoRA 项目。
+
+项目目标：
+
+- 使用 `Qwen/Qwen3-4B` 做中文意图识别指令微调
+- 使用 `LLaMA-Factory` 完成 SFT/LoRA 训练
+- 使用统一的离线评测脚本输出 `accuracy / macro F1 / confusion matrix`
+- 使用 `vLLM` 部署为 OpenAI 兼容推理服务
+
+正式数据源：
+
+- Hugging Face: `SetFit/amazon_massive_intent_zh-CN`
+
+正式训练环境假设：
+
+- Linux 服务器
+- CUDA 可用
+- `bf16` 可用
+- 训练与部署环境分离
+
+## 目录结构
+
+```text
+lora_project/
+├─ configs/
+├─ data/
+│  ├─ dataset_info.json
+│  ├─ processed/
+│  └─ raw/
+├─ scripts/
+├─ environment.yml
+└─ environment_vllm.yml
+```
+
+## 1. 环境准备
+
+建议在 Linux 服务器上单独创建训练环境，并固定使用本地
+`/root/autodl-tmp/LLaMA-Factory` 源码，不要混用旧的
+`site-packages/llamafactory`。
+
+```bash
+conda env create -f environment.yml
+conda activate lora-qwen35
+```
+
+然后把当前环境切到本地 `LLaMA-Factory` 源码：
+
+```bash
+cd /root/autodl-tmp/LLaMA-Factory
+python -m pip uninstall -y llamafactory
+python -m pip install -e .
+python -m pip install -r requirements/metrics.txt
+```
+
+如果你已经有一个旧的 `lora-qwen35` 环境，通常不需要重建环境，
+直接执行上面这组命令即可修正版本漂移问题。
+
+如果你要单独部署 `vLLM`，建议和训练环境分离，单独创建推理环境：
+
+```bash
+conda env create -f environment_vllm.yml
+conda activate vllm-qwen3-4b
+```
+
+这个环境只包含当前项目部署脚本实际需要的最小依赖：
+
+- `vllm`
+- `requests`
+
+建议在训练或启动 Web UI 之前设置这些环境变量：
+
+```bash
+export USE_MODELSCOPE_HUB=1
+export ALLOW_EXTRA_ARGS=true
+export MODELSCOPE_CACHE=/root/autodl-tmp/.cache/modelscope
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+export CUDA_VISIBLE_DEVICES=0
+export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+```
+
+说明：
+
+- `USE_MODELSCOPE_HUB=1`：通过魔搭拉取模型和数据。
+- `ALLOW_EXTRA_ARGS=true`：允许 Web UI 的“额外参数”文本框传入额外训练参数。
+- `MODELSCOPE_CACHE` / `HF_HOME`：把缓存统一放到 `autodl-tmp` 下，避免占满默认家目录。
+- `CUDA_VISIBLE_DEVICES=0`：默认单卡启动 Web UI，最稳妥。
+- `LD_LIBRARY_PATH=...`：优先使用 conda 环境里的 `libstdc++.so.6`，避免
+  `CXXABI_1.3.15 not found` 这类运行库冲突。
+
+建议在真正训练前做一次检查：
+
+```bash
+python -c "import llamafactory, transformers; print(llamafactory.__file__); print(transformers.__version__)"
+python -c "import sqlite3; print(sqlite3.sqlite_version)"
+```
+
+## 2. 数据准备
+
+主流程只使用官方 Hugging Face 数据集：
+
+```bash
+python scripts/prepare_dataset.py
+```
+
+执行完成后会生成：
+
+- `data/processed/train.jsonl`
+- `data/processed/validation.jsonl`
+- `data/processed/test.jsonl`
+- `data/processed/label_space.json`
+
+数据格式统一为 OpenAI `messages` 风格，每行一个 JSON：
+
+```json
+{
+  "messages": [
+    {"role": "system", "content": "你是中文语音助手的意图识别模型。请根据用户输入判断唯一最合适的意图类别。只输出 JSON，格式为 {\"intent\": \"...\"}，不要输出额外解释。"},
+    {"role": "user", "content": "请识别这句话的意图类别：\n星期五早上九点叫醒我"},
+    {"role": "assistant", "content": "{\"intent\": \"alarm_set\"}"}
+  ]
+}
+```
+
+`dataset_info.json` 已经对齐当前 `LLaMA-Factory 0.9.3` 的 `sharegpt` 解析逻辑，包含：
+
+- `messages` 列映射
+- `role/content/user/assistant/system` 标签映射
+
+说明：
+
+- 当前脚本只保留官方 Hugging Face 数据源，不再维护 `local_csv` 的本地分支逻辑。
+- 生成的数据划分直接沿用 `SetFit/amazon_massive_intent_zh-CN` 官方自带的
+  `train / validation / test` split，不会额外重切。
+
+## 3. 正式训练
+
+正式训练配置文件：
+
+- `configs/train_lora_qwen3_4b.yaml`
+
+当前正式配置的关键约束：
+
+- `model_name_or_path: Qwen/Qwen3-4B`
+- `stage: sft`
+- `finetuning_type: lora`
+- `template: qwen3_nothink`
+- `dataset: amazon_massive_intent_zh_openai_train`
+- `eval_dataset: amazon_massive_intent_zh_openai_validation`
+- `cutoff_len: 512`
+- `learning_rate: 5e-5`
+- `num_train_epochs: 2`
+- `per_device_train_batch_size: 4`
+- `gradient_accumulation_steps: 8`
+- `save_steps: 50`
+- `eval_steps: 50`
+- `save_total_limit: 2`
+- `load_best_model_at_end: true`
+- `metric_for_best_model: eval_loss`
+- `greater_is_better: false`
+- `compute_accuracy: true`
+- `enable_thinking: false`
+- `lora_rank: 16`
+- `lora_alpha: 32`
+- `lora_dropout: 0.05`
+- `lora_target: all`
+- `bf16: true`
+
+启动方式：
+
+```bash
+cd /root/autodl-tmp/lora_project
+export USE_MODELSCOPE_HUB=1
+llamafactory-cli train configs/train_lora_qwen3_4b.yaml
+```
+
+推荐使用完整的命令行启动方式，避免环境变量遗漏：
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate lora-qwen35
+
+cd /root/autodl-tmp/lora_project
+
+export USE_MODELSCOPE_HUB=1
+export ALLOW_EXTRA_ARGS=true
+export MODELSCOPE_CACHE=/root/autodl-tmp/.cache/modelscope
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+export CUDA_VISIBLE_DEVICES=0
+export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PYTHONPATH=/root/autodl-tmp/LLaMA-Factory/src:${PYTHONPATH}
+
+llamafactory-cli train configs/train_lora_qwen3_4b.yaml
+```
+
+如果需要后台运行：
+
+```bash
+nohup llamafactory-cli train configs/train_lora_qwen3_4b.yaml > train.log 2>&1 &
+tail -f train.log
+```
+
+说明：
+
+- 不要在 YAML 中写 `use_modelscope`
+- 当前版本通过环境变量 `USE_MODELSCOPE_HUB=1` 切换到 ModelScope
+- `template` 需要和当前本地 `LLaMA-Factory` 源码对齐为 `qwen3_nothink`
+- 当前项目关闭 `enable_thinking`，且任务目标是输出结构化 intent JSON，因此默认使用
+  `qwen3_nothink`，避免 reasoning template 的告警和额外行为。
+- 正式训练参数应以服务器的 GPU、显存和驱动条件为准
+
+如果你使用 LLaMA-Factory 图形界面训练，也可以，但界面里的参数需要严格对齐这份正式 YAML。
+
+为了让图形界面直接识别这份配置，项目里额外放了一份 GUI 可见副本：
+
+- `llamaboard_config/train_lora_qwen3_4b.yaml`
+
+从 `lora_project` 目录启动 Web UI 后，这个文件会出现在 `config_path` 下拉里。
+
+Web UI 建议从 `lora_project` 目录启动，这样 `dataset_dir: data`、`output_dir: outputs/...`
+这类相对路径才能正确解析：
+
+```bash
+cd /root/autodl-tmp/lora_project
+bash scripts/run_llamafactory_webui.sh
+```
+
+也可以手动启动：
+
+```bash
+cd /root/autodl-tmp/lora_project
+export USE_MODELSCOPE_HUB=1
+export ALLOW_EXTRA_ARGS=true
+export MODELSCOPE_CACHE=/root/autodl-tmp/.cache/modelscope
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+export CUDA_VISIBLE_DEVICES=0
+export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PYTHONPATH=/root/autodl-tmp/LLaMA-Factory/src:${PYTHONPATH}
+llamafactory-cli webui
+```
+
+Web UI 里的“额外参数”文本框使用 JSON 格式。例如限制检查点保留数量：
+
+```json
+{"save_total_limit": 2, "overwrite_output_dir": true}
+```
+
+补充说明：
+
+- `save_steps` 在 Web UI 里有单独滑块。
+- `save_total_limit` 这类没有单独表单项的参数，放在“额外参数”里。
+- `LLAMABOARD_ENABLED` 由 Web UI 启动训练时自动设置，不需要手动导出。
+
+## 4. LoRA 导出与部署前准备
+
+推荐部署 merge 后的模型，不建议直接把训练中的 adapter 目录交给 `vLLM`。
+
+标准产物约定：
+
+- 训练输出目录：`outputs/qwen3_4b_lora_server`
+- merge 后模型目录：`outputs/qwen3_4b_lora_server_merged`
+
+已补充的导出配置与脚本：
+
+- `configs/export_merge_qwen3_4b.yaml`
+- `scripts/export_merged_model.sh`
+
+推荐导出命令：
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate lora-qwen35
+
+cd /root/autodl-tmp/lora_project
+bash scripts/export_merged_model.sh
+```
+
+如果你想直接走命令行：
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate lora-qwen35
+
+cd /root/autodl-tmp/lora_project
+
+export USE_MODELSCOPE_HUB=1
+export MODELSCOPE_CACHE=/root/autodl-tmp/.cache/modelscope
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+export CUDA_VISIBLE_DEVICES=0
+export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PYTHONPATH=/root/autodl-tmp/LLaMA-Factory/src:${PYTHONPATH}
+
+llamafactory-cli export configs/export_merge_qwen3_4b.yaml
+```
+
+部署阶段统一使用 merge 后目录。
+
+## 5. 离线评测
+
+项目正式评测使用仓库自带脚本：
+
+- `scripts/evaluate_intent.py`
+
+这个脚本面向当前任务，统一输出：
+
+- `intent exact match accuracy`
+- `macro F1`
+- `每类 intent 的 precision / recall / F1`
+- `confusion matrix`
+
+当前默认评测参数已经固化为：
+
+- `template: qwen3_nothink`
+- `max_new_tokens: 64`
+
+评测 LoRA adapter：
+
+```bash
+python scripts/evaluate_intent.py \
+  --model-name-or-path /root/autodl-tmp/.cache/modelscope/models/Qwen/Qwen3-4B \
+  --adapter-name-or-path outputs/qwen3_4b_lora_server \
+  --test-file data/processed/test.jsonl \
+  --label-space-file data/processed/label_space.json \
+  --output-dir eval/intent_eval
+```
+
+评测 merge 后模型：
+
+```bash
+python scripts/evaluate_intent.py \
+  --model-name-or-path outputs/qwen3_4b_lora_server_merged \
+  --test-file data/processed/test.jsonl \
+  --label-space-file data/processed/label_space.json \
+  --output-dir eval/intent_eval_merged
+```
+
+评测输出文件：
+
+- `metrics.json`
+- `summary.json`
+- `predictions.jsonl`
+- `per_intent_metrics.csv`
+- `confusion_matrix.csv`
+- `confusion_matrix.png`
+- `per_intent_f1_bottom.png`
+
+说明：
+
+- 如果不手动传 `--template` 和 `--max-new-tokens`，脚本默认就会使用
+  `qwen3_nothink` 和 `64`。
+
+- `LLaMA-Factory` 自带 `eval` 更适合标准 benchmark/选择题任务
+- 当前意图识别项目的正式评测不要依赖其内置 `eval`
+- 训练阶段仍可使用 LLaMA-Factory 自带验证集 loss 监控训练过程
+
+## 6. vLLM 部署
+
+部署脚本：
+
+- `scripts/run_vllm_server.sh`
+- `scripts/test_vllm_openai.py`
+
+启动服务：
+
+```bash
+bash scripts/run_vllm_server.sh outputs/qwen3_4b_lora_server_merged intent-qwen3-4b
+```
+
+或直接：
+
+```bash
+vllm serve outputs/qwen3_4b_lora_server_merged \
+  --served-model-name intent-qwen3-4b \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --dtype auto \
+  --max-model-len 2048 \
+  --gpu-memory-utilization 0.90
+```
+
+测试 OpenAI 兼容接口：
+
+```bash
+python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
+```
+
+预期返回类似：
+
+```json
+{"intent":"alarm_set"}
+```
+
+部署约束：
+
+- 使用 merge 后模型目录
+- 保持与训练一致的 `messages` 风格输入
+- 线上建议固定 `temperature=0`
+
+## 7. 中文语音助手技能路由 Demo
+
+最小 demo 只证明这件事：
+
+```text
+这个 intent 模型可以作为任务型对话系统的 NLU 路由层使用
+```
+
+脚本：
+
+- `scripts/demo_skill_router.py`
+
+默认约束：
+
+- 直接调用本地 `vLLM` OpenAI-compatible 服务
+- 默认服务地址：`http://127.0.0.1:8000/v1`
+- 默认模型名：`intent-qwen3-4b`
+- 示例服务启动命令使用 `outputs/qwen3_4b_lora_server_merged`
+- 不使用 `outputs_v2/*`
+
+先启动服务：
+
+```bash
+bash scripts/run_vllm_server.sh outputs/qwen3_4b_lora_server_merged intent-qwen3-4b
+```
+
+再跑一条 demo：
+
+```bash
+python scripts/demo_skill_router.py --text "把客厅灯调暗一点"
+```
+
+输出示例：
+
+```json
+{
+  "utterance": "把客厅灯调暗一点",
+  "intent": "iot_hue_lightdim",
+  "domain": "iot",
+  "route": "SmartHomeSkill",
+  "mock_action": "adjust_light_brightness_down"
+}
+```
+
+这个 demo 内置 8 个业务域路由：
+
+- `alarm` -> `AlarmSkill`
+- `calendar` -> `CalendarSkill`
+- `iot` -> `SmartHomeSkill`
+- `media` -> `MediaSkill`
+- `weather` -> `WeatherSkill`
+- `qa` -> `KnowledgeSkill`
+- `takeaway` -> `TakeawaySkill`
+- `transport` -> `TransportSkill`
+
+如果模型返回内容无法解析为合法的 `{"intent": "..."}` JSON，或者 `intent`
+不在 demo 路由表内，会自动回退到：
+
+- `intent: __UNKNOWN_INTENT__`
+- `domain: unknown`
+- `route: FallbackSkill`
+- `mock_action: ask_user_to_rephrase`
+
+如果 `vLLM` 服务不可用、超时或 HTTP 请求失败，脚本会直接退出报错，
+不会返回 fallback JSON。
+
+## 8. 项目闭环
+
+正式项目流程如下：
+
+1. 准备环境
+2. 下载并转换 `SetFit/amazon_massive_intent_zh-CN`
+3. 按正式 YAML 完成 LoRA 训练
+4. 对测试集做离线评测
+5. 导出 merge 后模型
+6. 使用 `vLLM` 部署并验证接口
+
+这套流程对应你最终需要展示的完整链路：
+
+- 数据格式化
+- LLM + LoRA 微调
+- 离线指标评估
+- 在线推理部署

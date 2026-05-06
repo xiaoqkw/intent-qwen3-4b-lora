@@ -1,0 +1,114 @@
+{
+  "cooking_recipe": [
+    {
+      "index": 134,
+      "user": "请识别这句话的意图类别：\n保健食品",
+      "gold_intent": "cooking_recipe",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1168,
+      "user": "请识别这句话的意图类别：\n最性感的",
+      "gold_intent": "cooking_recipe",
+      "raw_prediction": "{\"intent\": \"qa_definition\"}",
+      "parsed_intent": "qa_definition",
+      "predicted_intent": "qa_definition",
+      "is_correct": false
+    },
+    {
+      "index": 1169,
+      "user": "请识别这句话的意图类别：\n披萨松脆的",
+      "gold_intent": "cooking_recipe",
+      "raw_prediction": "{\"intent\": \"takeaway_order\"}",
+      "parsed_intent": "takeaway_order",
+      "predicted_intent": "takeaway_order",
+      "is_correct": false
+    },
+    {
+      "index": 1176,
+      "user": "请识别这句话的意图类别：\n夸脱",
+      "gold_intent": "cooking_recipe",
+      "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+      "parsed_intent": "qa_factoid",
+      "predicted_intent": "qa_factoid",
+      "is_correct": false
+    },
+    {
+      "index": 1181,
+      "user": "请识别这句话的意图类别：\n搜索无麸质菜单",
+      "gold_intent": "cooking_recipe",
+      "raw_prediction": "{\"intent\": \"takeaway_order\"}",
+      "parsed_intent": "takeaway_order",
+      "predicted_intent": "takeaway_order",
+      "is_correct": false
+    },
+    {
+      "index": 1193,
+      "user": "请识别这句话的意图类别：\n没有更多评论",
+      "gold_intent": "cooking_recipe",
+      "raw_prediction": "{\"intent\": \"social_post\"}",
+      "parsed_intent": "social_post",
+      "predicted_intent": "social_post",
+      "is_correct": false
+    }
+  ],
+  "play_podcasts": [
+    {
+      "index": 1352,
+      "user": "请识别这句话的意图类别：\n收藏夹",
+      "gold_intent": "play_podcasts",
+      "raw_prediction": "{\"intent\": \"lists_query\"}",
+      "parsed_intent": "lists_query",
+      "predicted_intent": "lists_query",
+      "is_correct": false
+    },
+    {
+      "index": 1359,
+      "user": "请识别这句话的意图类别：\n播放最新的声行漫步",
+      "gold_intent": "play_podcasts",
+      "raw_prediction": "{\"intent\": \"play_audiobook\"}",
+      "parsed_intent": "play_audiobook",
+      "predicted_intent": "play_audiobook",
+      "is_correct": false
+    },
+    {
+      "index": 1362,
+      "user": "请识别这句话的意图类别：\n首事你应该知道的事情",
+      "gold_intent": "play_podcasts",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1366,
+      "user": "请识别这句话的意图类别：\n倒带按钮",
+      "gold_intent": "play_podcasts",
+      "raw_prediction": "{\"intent\": \"music_settings\"}",
+      "parsed_intent": "music_settings",
+      "predicted_intent": "music_settings",
+      "is_correct": false
+    },
+    {
+      "index": 1371,
+      "user": "请识别这句话的意图类别：\n更多更清晰和以主题为导向",
+      "gold_intent": "play_podcasts",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1372,
+      "user": "请识别这句话的意图类别：\n五月天",
+      "gold_intent": "play_podcasts",
+      "raw_prediction": "{\"intent\": \"play_music\"}",
+      "parsed_intent": "play_music",
+      "predicted_intent": "play_music",
+      "is_correct": false
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "index": 311,
+    "user": "请识别这句话的意图类别：\n确认订单",
+    "gold_intent": "takeaway_order",
+    "raw_prediction": "{\"intent\": \"takeaway_query\"}",
+    "parsed_intent": "takeaway_query",
+    "predicted_intent": "takeaway_query",
+    "is_correct": false
+  },
+  {
+    "index": 371,
+    "user": "请识别这句话的意图类别：\n附近有什么地方我可以点外卖",
+    "gold_intent": "takeaway_order",
+    "raw_prediction": "{\"intent\": \"takeaway_query\"}",
+    "parsed_intent": "takeaway_query",
+    "predicted_intent": "takeaway_query",
+    "is_correct": false
+  },
+  {
+    "index": 497,
+    "user": "请识别这句话的意图类别：\n给我看看附近的外送",
+    "gold_intent": "takeaway_order",
+    "raw_prediction": "{\"intent\": \"takeaway_query\"}",
+    "parsed_intent": "takeaway_query",
+    "predicted_intent": "takeaway_query",
+    "is_correct": false
+  },
+  {
+    "index": 498,
+    "user": "请识别这句话的意图类别：\n打开互联网",
+    "gold_intent": "takeaway_order",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 658,
+    "user": "请识别这句话的意图类别：\n最近的南京塔可墨西哥餐厅",
+    "gold_intent": "takeaway_order",
+    "raw_prediction": "{\"intent\": \"recommendation_locations\"}",
+    "parsed_intent": "recommendation_locations",
+    "predicted_intent": "recommendation_locations",
+    "is_correct": false
+  }
+]

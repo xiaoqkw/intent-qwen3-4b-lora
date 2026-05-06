@@ -1,0 +1,258 @@
+{
+  "backup_dir": "/root/autodl-tmp/lora_project/data/processed/backups/other_cleanup_20260506",
+  "train_optimization_by_cause": {
+    "task_boundary_conflict": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "怎么做无麸质披萨",
+          "intent": "cooking_recipe",
+          "reason_category": "task_boundary_conflict",
+          "reason": "补充明确的菜谱请求，与菜单搜索类句式形成对比。"
+        },
+        {
+          "text": "披萨怎么烤更脆",
+          "intent": "cooking_recipe",
+          "reason_category": "task_boundary_conflict",
+          "reason": "补充烹饪技巧型请求，强化 cooking_recipe 边界。"
+        },
+        {
+          "text": "帮我找无麸质菜单",
+          "intent": "takeaway_order",
+          "reason_category": "task_boundary_conflict",
+          "reason": "补充菜单/点餐检索请求，避免被学成菜谱查询。"
+        },
+        {
+          "text": "从必胜客点个披萨",
+          "intent": "takeaway_order",
+          "reason_category": "task_boundary_conflict",
+          "reason": "补充餐馆点餐请求，与披萨做法类句式形成清晰对比。"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "media_boundary_conflict": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "播放这档播客的最新一集",
+          "intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "补充带有“播客+集数”双锚点的标准播客播放请求。"
+        },
+        {
+          "text": "继续播放我上次听的播客",
+          "intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "补充播客续播请求，减少与有声书和音乐的混淆。"
+        },
+        {
+          "text": "把这集播客倒带三十秒",
+          "intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "补充带播客对象锚点的控制请求，避免倒带类表达落到 music_settings。"
+        },
+        {
+          "text": "播放有声书最新章节",
+          "intent": "play_audiobook",
+          "reason_category": "media_boundary_conflict",
+          "reason": "补充有声书对比样本，区分播客与 audiobook。"
+        },
+        {
+          "text": "打开单曲循环",
+          "intent": "music_settings",
+          "reason_category": "media_boundary_conflict",
+          "reason": "补充音乐设置对比样本，区分播客播放与媒体设置类请求。"
+        }
+      ],
+      "removed": [
+        {
+          "text": "上一頁",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "这是跨媒体通用导航控制词，没有播客对象锚点。"
+        },
+        {
+          "text": "下一个",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "通用播放控制词，单独作为播客监督会污染媒体边界。"
+        },
+        {
+          "text": "跳过",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "通用媒体控制词，缺少“播客/这一集”等对象约束。"
+        },
+        {
+          "text": "开始播客",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "表达过泛，没有节目名或集数信息，训练价值弱。"
+        },
+        {
+          "text": "播放播客",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "泛化触发语过短，会把播客类学成媒体控制总类。"
+        },
+        {
+          "text": "下一集",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "跨媒体通用集数跳转语，不应单独作为播客类强监督。"
+        },
+        {
+          "text": "请开始播客",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "泛控制语，缺少节目或集数对象，不利于学出清晰媒体边界。"
+        },
+        {
+          "text": "心理 fm",
+          "old_intent": "play_podcasts",
+          "reason_category": "media_boundary_conflict",
+          "reason": "带有频道特征但缺少播放动作，且可能与电台/音频节目重叠。"
+        }
+      ],
+      "skipped": []
+    },
+    "ambiguous_utterance": {
+      "relabeled": [],
+      "added": [],
+      "removed": [
+        {
+          "text": "冷冻",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单词级输入，缺少烹饪动作和对象，无法稳定落到菜谱类。"
+        },
+        {
+          "text": "脱水",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "只有属性词，没有明确的做饭/食谱任务目标。"
+        },
+        {
+          "text": "食谱",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "过短泛词，会把 cooking_recipe 拉向无对象短句。"
+        },
+        {
+          "text": "一日三餐",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "主题词而非任务请求，不适合作为菜谱监督样本。"
+        },
+        {
+          "text": "蔬菜",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "食材名缺少动作和意图边界，容易污染菜谱类。"
+        },
+        {
+          "text": "健康食品",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "概念词而非菜谱请求，脱离上下文无法稳定归到 cooking_recipe。"
+        },
+        {
+          "text": "鸡肉",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "食材名过短，既可指菜谱也可指点餐或话题，不适合强监督。"
+        },
+        {
+          "text": "牛肉",
+          "old_intent": "cooking_recipe",
+          "reason_category": "ambiguous_utterance",
+          "reason": "食材名过短，缺少动作和任务目标。"
+        },
+        {
+          "text": "最爱的播客",
+          "old_intent": "play_podcasts",
+          "reason_category": "ambiguous_utterance",
+          "reason": "缺少动作词，像内容名词短语而不是完整播放请求。"
+        },
+        {
+          "text": "火车",
+          "old_intent": "play_podcasts",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单词级主题词，无法区分播客主题、音乐主题或一般话题。"
+        },
+        {
+          "text": "传奇之声",
+          "old_intent": "play_podcasts",
+          "reason_category": "ambiguous_utterance",
+          "reason": "内容名词但缺少载体信息，无法稳定映射到播客。"
+        }
+      ],
+      "skipped": [
+        {
+          "text": "保健食品",
+          "reason_category": "ambiguous_utterance",
+          "reason": "只有主题词，没有明确做饭或点餐动作，本轮不进入强监督。"
+        },
+        {
+          "text": "夸脱",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单位词脱离上下文无法稳定映射到菜谱任务。"
+        },
+        {
+          "text": "收藏夹",
+          "reason_category": "ambiguous_utterance",
+          "reason": "缺少媒体载体与动作，可能属于音乐、播客或列表查询。"
+        }
+      ]
+    },
+    "annotation_noise": {
+      "relabeled": [],
+      "added": [],
+      "removed": [
+        {
+          "text": "香气",
+          "old_intent": "cooking_recipe",
+          "reason_category": "annotation_noise",
+          "reason": "属性词不构成有效做饭任务，保留会引入标注噪声。"
+        },
+        {
+          "text": "愉悦的",
+          "old_intent": "cooking_recipe",
+          "reason_category": "annotation_noise",
+          "reason": "情感形容词与菜谱任务无直接关系，属于噪声监督。"
+        },
+        {
+          "text": "好食物",
+          "old_intent": "cooking_recipe",
+          "reason_category": "annotation_noise",
+          "reason": "泛化评价词，没有明确的食谱或烹饪请求。"
+        },
+        {
+          "text": "转发这个",
+          "old_intent": "play_podcasts",
+          "reason_category": "annotation_noise",
+          "reason": "更像分享/社交动作，不是播客播放请求。"
+        }
+      ],
+      "skipped": [
+        {
+          "text": "首事你应该知道的事情",
+          "reason_category": "annotation_noise",
+          "reason": "文本质量较差，是否为播客节目名需要二审，本轮不直接训练。"
+        },
+        {
+          "text": "更多更清晰和以主题为导向",
+          "reason_category": "annotation_noise",
+          "reason": "更像评价性短语，不是稳定的播客播放请求。"
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "source_bad_case_file": "/root/autodl-tmp/lora_project/eval/intent_eval_validation/bad_case/other.json",
+    "disputed_validation_cases": "/root/autodl-tmp/lora_project/analysis/disputed_validation_cases_other.csv",
+    "disputed_validation_rule": "仅保留 official_label 可疑或需要二审的验证样本；能通过训练集归因优化解决的错误，优先优化训练集，但不直接复制 validation 原句或其轻微改写。"
+  }
+}

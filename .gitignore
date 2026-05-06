@@ -1,24 +1,78 @@
-# Python cache
+# Python / notebook cache
 __pycache__/
 *.py[cod]
-
-# Notebook cache
 .ipynb_checkpoints/
+.pytest_cache/
 
-# Training / export artifacts
-outputs/
-saves/
+# Local IDE / OS files
+.DS_Store
+.idea/
+.vscode/
 
-# Offline evaluation artifacts
-eval/
-eval_test_*.png
-
-# LLaMA Board cache
-llamaboard_cache/
-
-# Logs
-*.log
-e4280071dba4253ac633bf0fd783051.jpg
+# Local assistant notes and screenshots
 AGENTS.md
 CLAUDE.md
+e4280071dba4253ac633bf0fd783051.jpg
+
+# Logs and temporary environment exports
+*.log
+*.tmp
+*.bak
+condaenv.*.requirements.txt
+progress.txt
+
+# Model checkpoints, merged models, and training artifacts
+outputs/
+outputs_v2/
+saves/
+*.safetensors
+*.bin
+*.pt
+*.pth
+checkpoint-*/
+
+# LLaMA-Factory / LLaMA Board runtime cache
+llamaboard_cache/
+llamaboard_cache_*/
+
+# Raw dataset cache and local backups
+data/raw/
 data_bak/
+
+# Keep processed dataset and label metadata, but ignore bulky cleanup backups by default.
+data/processed/backups/**
+!data/processed/backups/
+!data/processed/backups/**/
+!data/processed/backups/**/*manifest.json
+data/processed/backups/debug/**
+
+# Evaluation artifacts:
+# keep compact metrics, csv reports, and figures for project display;
+# ignore full prediction dumps and debug runs.
+eval/*
+!eval/intent_eval_merged/
+!eval/intent_eval_merged/summary.json
+!eval/intent_eval_merged/metrics.json
+!eval/intent_eval_merged/per_intent_metrics.csv
+!eval/intent_eval_merged/confusion_matrix.csv
+!eval/intent_eval_merged/confusion_matrix.png
+!eval/intent_eval_merged/per_intent_f1_bottom.png
+
+!eval/intent_eval_validation/
+!eval/intent_eval_validation/summary.json
+!eval/intent_eval_validation/metrics.json
+!eval/intent_eval_validation/per_intent_metrics.csv
+!eval/intent_eval_validation/confusion_matrix.csv
+!eval/intent_eval_validation/confusion_matrix.png
+!eval/intent_eval_validation/per_intent_f1_bottom.png
+
+!eval/intent_eval_validation_v2/
+!eval/intent_eval_validation_v2/summary.json
+!eval/intent_eval_validation_v2/metrics.json
+!eval/intent_eval_validation_v2/per_intent_metrics.csv
+!eval/intent_eval_validation_v2/confusion_matrix.csv
+!eval/intent_eval_validation_v2/confusion_matrix.png
+!eval/intent_eval_validation_v2/per_intent_f1_bottom.png
+
+eval/**/predictions.jsonl
+eval/**/*debug*/

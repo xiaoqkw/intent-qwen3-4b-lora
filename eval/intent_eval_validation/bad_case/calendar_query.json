@@ -1,0 +1,110 @@
+[
+  {
+    "index": 767,
+    "user": "请识别这句话的意图类别：\n规划",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 806,
+    "user": "请识别这句话的意图类别：\n我明天下午九点有会面",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 852,
+    "user": "请识别这句话的意图类别：\n告诉我我朋友家明的公司的开业日期",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"email_querycontact\"}",
+    "parsed_intent": "email_querycontact",
+    "predicted_intent": "email_querycontact",
+    "is_correct": false
+  },
+  {
+    "index": 936,
+    "user": "请识别这句话的意图类别：\n关于演出有什么是我需要知道的吗",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"recommendation_events\"}",
+    "parsed_intent": "recommendation_events",
+    "predicted_intent": "recommendation_events",
+    "is_correct": false
+  },
+  {
+    "index": 956,
+    "user": "请识别这句话的意图类别：\n明天火车什么时候开",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"transport_query\"}",
+    "parsed_intent": "transport_query",
+    "predicted_intent": "transport_query",
+    "is_correct": false
+  },
+  {
+    "index": 965,
+    "user": "请识别这句话的意图类别：\n更多关于果戈里大街的音乐会",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"recommendation_events\"}",
+    "parsed_intent": "recommendation_events",
+    "predicted_intent": "recommendation_events",
+    "is_correct": false
+  },
+  {
+    "index": 972,
+    "user": "请识别这句话的意图类别：\n苏珊的生日是三月一日是真的吗",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 984,
+    "user": "请识别这句话的意图类别：\n今天早上六点四十五分有什么消息",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 992,
+    "user": "请识别这句话的意图类别：\n今晚的足球赛的精彩部分是什么",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"general_quirky\"}",
+    "parsed_intent": "general_quirky",
+    "predicted_intent": "general_quirky",
+    "is_correct": false
+  },
+  {
+    "index": 1014,
+    "user": "请识别这句话的意图类别：\n我得准备一个会面",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 1043,
+    "user": "请识别这句话的意图类别：\n细节",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"general_quirky\"}",
+    "parsed_intent": "general_quirky",
+    "predicted_intent": "general_quirky",
+    "is_correct": false
+  },
+  {
+    "index": 1668,
+    "user": "请识别这句话的意图类别：\n我有什么新的探探配对吗",
+    "gold_intent": "calendar_query",
+    "raw_prediction": "{\"intent\": \"social_query\"}",
+    "parsed_intent": "social_query",
+    "predicted_intent": "social_query",
+    "is_correct": false
+  }
+]

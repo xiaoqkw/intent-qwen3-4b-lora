@@ -1,0 +1,11 @@
+name: vllm-qwen3-4b
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - vllm>=0.4.3,<=0.11.0
+      - requests

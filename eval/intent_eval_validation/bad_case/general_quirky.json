@@ -1,0 +1,452 @@
+[
+  {
+    "index": 409,
+    "user": "请识别这句话的意图类别：\n夜间",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"iot_hue_lightoff\"}",
+    "parsed_intent": "iot_hue_lightoff",
+    "predicted_intent": "iot_hue_lightoff",
+    "is_correct": false
+  },
+  {
+    "index": 651,
+    "user": "请识别这句话的意图类别：\n谢谢盟友的照片",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"social_post\"}",
+    "parsed_intent": "social_post",
+    "predicted_intent": "social_post",
+    "is_correct": false
+  },
+  {
+    "index": 695,
+    "user": "请识别这句话的意图类别：\n特定词的意思",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_definition\"}",
+    "parsed_intent": "qa_definition",
+    "predicted_intent": "qa_definition",
+    "is_correct": false
+  },
+  {
+    "index": 731,
+    "user": "请识别这句话的意图类别：\n今天地铁超级忙",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"transport_traffic\"}",
+    "parsed_intent": "transport_traffic",
+    "predicted_intent": "transport_traffic",
+    "is_correct": false
+  },
+  {
+    "index": 732,
+    "user": "请识别这句话的意图类别：\n告诉我今天的安排",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_query\"}",
+    "parsed_intent": "calendar_query",
+    "predicted_intent": "calendar_query",
+    "is_correct": false
+  },
+  {
+    "index": 734,
+    "user": "请识别这句话的意图类别：\n你想听听今天发生了什么吗",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 739,
+    "user": "请识别这句话的意图类别：\n我今天有很多会议",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_query\"}",
+    "parsed_intent": "calendar_query",
+    "predicted_intent": "calendar_query",
+    "is_correct": false
+  },
+  {
+    "index": 741,
+    "user": "请识别这句话的意图类别：\n今天晴天",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"weather_query\"}",
+    "parsed_intent": "weather_query",
+    "predicted_intent": "weather_query",
+    "is_correct": false
+  },
+  {
+    "index": 746,
+    "user": "请识别这句话的意图类别：\n发生了什么事",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 748,
+    "user": "请识别这句话的意图类别：\n周六我收到邀请去酒吧",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 752,
+    "user": "请识别这句话的意图类别：\n嗨有什么好看的电影即将上映",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"recommendation_movies\"}",
+    "parsed_intent": "recommendation_movies",
+    "predicted_intent": "recommendation_movies",
+    "is_correct": false
+  },
+  {
+    "index": 753,
+    "user": "请识别这句话的意图类别：\n你那我的个人数据去做什么",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"privacy_query\"}",
+    "parsed_intent": "privacy_query",
+    "predicted_intent": "__UNKNOWN_LABEL__",
+    "is_correct": false
+  },
+  {
+    "index": 757,
+    "user": "请识别这句话的意图类别：\n维基百科主题",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 759,
+    "user": "请识别这句话的意图类别：\n不太敏感的狗的种类",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_definition\"}",
+    "parsed_intent": "qa_definition",
+    "predicted_intent": "qa_definition",
+    "is_correct": false
+  },
+  {
+    "index": 764,
+    "user": "请识别这句话的意图类别：\n移动",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 765,
+    "user": "请识别这句话的意图类别：\n我被雨淋湿了",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"weather_query\"}",
+    "parsed_intent": "weather_query",
+    "predicted_intent": "weather_query",
+    "is_correct": false
+  },
+  {
+    "index": 768,
+    "user": "请识别这句话的意图类别：\n给我答复",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"email_query\"}",
+    "parsed_intent": "email_query",
+    "predicted_intent": "email_query",
+    "is_correct": false
+  },
+  {
+    "index": 772,
+    "user": "请识别这句话的意图类别：\n告诉我关于雷哈娜的事",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 777,
+    "user": "请识别这句话的意图类别：\n公寓里的温度是多少",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"weather_query\"}",
+    "parsed_intent": "weather_query",
+    "predicted_intent": "weather_query",
+    "is_correct": false
+  },
+  {
+    "index": 780,
+    "user": "请识别这句话的意图类别：\n预测利率",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_stock\"}",
+    "parsed_intent": "qa_stock",
+    "predicted_intent": "qa_stock",
+    "is_correct": false
+  },
+  {
+    "index": 781,
+    "user": "请识别这句话的意图类别：\n汽车",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"transport_taxi\"}",
+    "parsed_intent": "transport_taxi",
+    "predicted_intent": "transport_taxi",
+    "is_correct": false
+  },
+  {
+    "index": 783,
+    "user": "请识别这句话的意图类别：\n最近关于谷歌搜索引擎优化的建议",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 785,
+    "user": "请识别这句话的意图类别：\n食品杂货店需要的食材",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"lists_createoradd\"}",
+    "parsed_intent": "lists_createoradd",
+    "predicted_intent": "lists_createoradd",
+    "is_correct": false
+  },
+  {
+    "index": 789,
+    "user": "请识别这句话的意图类别：\n豆瓣",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 797,
+    "user": "请识别这句话的意图类别：\n它是什么时候",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"datetime_query\"}",
+    "parsed_intent": "datetime_query",
+    "predicted_intent": "datetime_query",
+    "is_correct": false
+  },
+  {
+    "index": 813,
+    "user": "请识别这句话的意图类别：\n这很难啃",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"cooking_recipe\"}",
+    "parsed_intent": "cooking_recipe",
+    "predicted_intent": "cooking_recipe",
+    "is_correct": false
+  },
+  {
+    "index": 1555,
+    "user": "请识别这句话的意图类别：\n请为我解释启示录中所呈现的不同国家",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_definition\"}",
+    "parsed_intent": "qa_definition",
+    "predicted_intent": "qa_definition",
+    "is_correct": false
+  },
+  {
+    "index": 1557,
+    "user": "请识别这句话的意图类别：\n今晚我该煮什么",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"cooking_recipe\"}",
+    "parsed_intent": "cooking_recipe",
+    "predicted_intent": "cooking_recipe",
+    "is_correct": false
+  },
+  {
+    "index": 1560,
+    "user": "请识别这句话的意图类别：\n为你和我安排一个约会",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 1585,
+    "user": "请识别这句话的意图类别：\n我在什么位置",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"recommendation_locations\"}",
+    "parsed_intent": "recommendation_locations",
+    "predicted_intent": "recommendation_locations",
+    "is_correct": false
+  },
+  {
+    "index": 1587,
+    "user": "请识别这句话的意图类别：\n我想给我的妻子写一些原创的浪漫的短信",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"email_sendemail\"}",
+    "parsed_intent": "email_sendemail",
+    "predicted_intent": "email_sendemail",
+    "is_correct": false
+  },
+  {
+    "index": 1593,
+    "user": "请识别这句话的意图类别：\n回答这个问题超级马里奥兄弟里的第一个 boss 是谁",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 1597,
+    "user": "请识别这句话的意图类别：\n定义单词时调出词库并给出例句让单词意思更加清晰",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_definition\"}",
+    "parsed_intent": "qa_definition",
+    "predicted_intent": "qa_definition",
+    "is_correct": false
+  },
+  {
+    "index": 1598,
+    "user": "请识别这句话的意图类别：\n谁是 n. h. l . 有史以来的前五名射手",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+    "parsed_intent": "qa_factoid",
+    "predicted_intent": "qa_factoid",
+    "is_correct": false
+  },
+  {
+    "index": 1609,
+    "user": "请识别这句话的意图类别：\n读一首诗给我听",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"play_audiobook\"}",
+    "parsed_intent": "play_audiobook",
+    "predicted_intent": "play_audiobook",
+    "is_correct": false
+  },
+  {
+    "index": 1610,
+    "user": "请识别这句话的意图类别：\n上周纳斯达克价格和北京的天气有什么关系吗",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_stock\"}",
+    "parsed_intent": "qa_stock",
+    "predicted_intent": "qa_stock",
+    "is_correct": false
+  },
+  {
+    "index": 1616,
+    "user": "请识别这句话的意图类别：\n我希望我们可以一起吃午餐",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 1626,
+    "user": "请识别这句话的意图类别：\n下一次巡演是什么时候",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_query\"}",
+    "parsed_intent": "calendar_query",
+    "predicted_intent": "calendar_query",
+    "is_correct": false
+  },
+  {
+    "index": 1631,
+    "user": "请识别这句话的意图类别：\n告诉我今天世界上发生了哪些奇事",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 1724,
+    "user": "请识别这句话的意图类别：\nipad air 的特点",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"qa_definition\"}",
+    "parsed_intent": "qa_definition",
+    "predicted_intent": "qa_definition",
+    "is_correct": false
+  },
+  {
+    "index": 1729,
+    "user": "请识别这句话的意图类别：\n给我这个人所有信息",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"email_querycontact\"}",
+    "parsed_intent": "email_querycontact",
+    "predicted_intent": "email_querycontact",
+    "is_correct": false
+  },
+  {
+    "index": 1731,
+    "user": "请识别这句话的意图类别：\n今天美国最被关注的议题是什么以及该如何有效的处理他",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 1733,
+    "user": "请识别这句话的意图类别：\n告诉我不坐飞机的话怎么去巴厘岛最便宜时间无所为我有两百天的旅行时间但是我只用美元",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"transport_query\"}",
+    "parsed_intent": "transport_query",
+    "predicted_intent": "transport_query",
+    "is_correct": false
+  },
+  {
+    "index": 1750,
+    "user": "请识别这句话的意图类别：\n是哪些因素让莫迪赢得了选举",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 1751,
+    "user": "请识别这句话的意图类别：\n地震预报",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"news_query\"}",
+    "parsed_intent": "news_query",
+    "predicted_intent": "news_query",
+    "is_correct": false
+  },
+  {
+    "index": 1753,
+    "user": "请识别这句话的意图类别：\n肉鸡是什么样的器具我该如何使用它",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"cooking_recipe\"}",
+    "parsed_intent": "cooking_recipe",
+    "predicted_intent": "cooking_recipe",
+    "is_correct": false
+  },
+  {
+    "index": 1761,
+    "user": "请识别这句话的意图类别：\n你带来了一个新计划",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_set\"}",
+    "parsed_intent": "calendar_set",
+    "predicted_intent": "calendar_set",
+    "is_correct": false
+  },
+  {
+    "index": 1781,
+    "user": "请识别这句话的意图类别：\n我希望它能便捷地记录存货并且有东西处于低存货状态时告诉我",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"lists_createoradd\"}",
+    "parsed_intent": "lists_createoradd",
+    "predicted_intent": "lists_createoradd",
+    "is_correct": false
+  },
+  {
+    "index": 1841,
+    "user": "请识别这句话的意图类别：\n我需要一个食槽",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"iot_cleaning\"}",
+    "parsed_intent": "iot_cleaning",
+    "predicted_intent": "iot_cleaning",
+    "is_correct": false
+  },
+  {
+    "index": 1885,
+    "user": "请识别这句话的意图类别：\nolly 我想知道英子的派对的詳情",
+    "gold_intent": "general_quirky",
+    "raw_prediction": "{\"intent\": \"calendar_query\"}",
+    "parsed_intent": "calendar_query",
+    "predicted_intent": "calendar_query",
+    "is_correct": false
+  }
+]

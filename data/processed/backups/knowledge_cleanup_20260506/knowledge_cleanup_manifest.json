@@ -1,0 +1,196 @@
+{
+  "backup_dir": "/root/autodl-tmp/lora_project/data/processed/backups/knowledge_cleanup_20260506",
+  "train_optimization_by_cause": {
+    "temporal_boundary_conflict": {
+      "relabeled": [
+        {
+          "text": "告诉我马龙是谁",
+          "old_intent": "news_query",
+          "new_intent": "qa_factoid",
+          "reason_category": "temporal_boundary_conflict",
+          "reason": "这是静态人物身份查询，不应被新闻类时间触发词吸走。"
+        }
+      ],
+      "added": [
+        {
+          "text": "现在世界杯积分榜谁领先",
+          "intent": "news_query",
+          "reason_category": "temporal_boundary_conflict",
+          "reason": "补充动态近况型新闻查询，强化“现在/领先”模式的时效边界。"
+        },
+        {
+          "text": "这周科技圈有什么新动态",
+          "intent": "news_query",
+          "reason_category": "temporal_boundary_conflict",
+          "reason": "补充时间锚点明确的动态事件查询，避免被压到 qa_factoid。"
+        },
+        {
+          "text": "爱因斯坦是谁",
+          "intent": "qa_factoid",
+          "reason_category": "temporal_boundary_conflict",
+          "reason": "补充标准静态人物 factoid，与动态近况查询形成对比。"
+        },
+        {
+          "text": "介绍一下屠呦呦的主要贡献",
+          "intent": "qa_factoid",
+          "reason_category": "temporal_boundary_conflict",
+          "reason": "补充人物知识介绍类样本，稳定静态知识问答边界。"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "knowledge_subtype_conflict": {
+      "relabeled": [],
+      "added": [
+        {
+          "text": "什么是板块构造学说",
+          "intent": "qa_definition",
+          "reason_category": "knowledge_subtype_conflict",
+          "reason": "补充标准定义句式，避免全部落入 qa_factoid。"
+        },
+        {
+          "text": "欧元兑人民币汇率是多少",
+          "intent": "qa_currency",
+          "reason_category": "knowledge_subtype_conflict",
+          "reason": "补充汇率查询样本，强化 qa_currency 与 qa_factoid 的边界。"
+        },
+        {
+          "text": "计算 sinx 在零到 pi 之间的定积分",
+          "intent": "qa_maths",
+          "reason_category": "knowledge_subtype_conflict",
+          "reason": "补充数学计算请求，避免复杂计算问句被放入 qa_factoid。"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "fallback_absorption": {
+      "relabeled": [
+        {
+          "text": "告诉我一个有趣的事实",
+          "old_intent": "general_quirky",
+          "new_intent": "qa_factoid",
+          "reason_category": "fallback_absorption",
+          "reason": "明确请求事实型知识内容，属于 qa_factoid，而不是兜底闲聊。"
+        },
+        {
+          "text": "请解释一下什么是中国文化",
+          "old_intent": "general_quirky",
+          "new_intent": "qa_definition",
+          "reason_category": "fallback_absorption",
+          "reason": "句式明确为定义/解释请求，应落到 qa_definition。"
+        }
+      ],
+      "added": [
+        {
+          "text": "给我讲讲华罗庚的生平",
+          "intent": "qa_factoid",
+          "reason_category": "fallback_absorption",
+          "reason": "补充人物生平知识请求，减少 general_quirky 对知识问句的吸附。"
+        },
+        {
+          "text": "为什么海水是咸的",
+          "intent": "qa_factoid",
+          "reason_category": "fallback_absorption",
+          "reason": "补充解释型知识问答，避免被兜底类吸走。"
+        },
+        {
+          "text": "解释一下重力为什么会让物体下落",
+          "intent": "qa_factoid",
+          "reason_category": "fallback_absorption",
+          "reason": "补充因果解释型知识问答，覆盖当前 fallback 错误模式。"
+        }
+      ],
+      "removed": [],
+      "skipped": []
+    },
+    "ambiguous_utterance": {
+      "relabeled": [],
+      "added": [],
+      "removed": [
+        {
+          "text": "告诉我",
+          "old_intent": "news_query",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单句缺少主题与任务对象，会把新闻查询边界拉向无语义短句。"
+        },
+        {
+          "text": "什么是最新的",
+          "old_intent": "news_query",
+          "reason_category": "ambiguous_utterance",
+          "reason": "缺少领域与事件主题，无法稳定判断为新闻查询。"
+        },
+        {
+          "text": "告诉我发生了什么",
+          "old_intent": "news_query",
+          "reason_category": "ambiguous_utterance",
+          "reason": "缺少地点、主题和时间范围，既可作新闻追问，也可作闲聊追问。"
+        },
+        {
+          "text": "告诉我一些关于",
+          "old_intent": "qa_factoid",
+          "reason_category": "ambiguous_utterance",
+          "reason": "问句残缺，缺少知识对象，不适合作为 factoid 监督样本。"
+        },
+        {
+          "text": "你应该知道",
+          "old_intent": "qa_factoid",
+          "reason_category": "ambiguous_utterance",
+          "reason": "陈述式残缺输入，没有明确的知识查询目标。"
+        },
+        {
+          "text": "地方在哪里",
+          "old_intent": "qa_factoid",
+          "reason_category": "ambiguous_utterance",
+          "reason": "指代缺失，无法稳定映射到具体知识查询类别。"
+        }
+      ],
+      "skipped": [
+        {
+          "text": "谷歌助手",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单词级输入，缺少足够语义信息，本轮不进入知识专项监督。"
+        },
+        {
+          "text": "国际贸易和商业市场",
+          "reason_category": "ambiguous_utterance",
+          "reason": "主题词堆叠但无明确任务目标，保留为争议样本，不进入训练修复。"
+        },
+        {
+          "text": "一个也没有",
+          "reason_category": "ambiguous_utterance",
+          "reason": "强依赖上下文，没有上文时不能稳定映射到知识类意图。"
+        },
+        {
+          "text": "世界",
+          "reason_category": "ambiguous_utterance",
+          "reason": "单词级输入，无法区分新闻主题、知识主题或闲聊触发。"
+        }
+      ]
+    },
+    "annotation_noise": {
+      "relabeled": [],
+      "added": [],
+      "removed": [],
+      "skipped": [
+        {
+          "text": "请打开标题",
+          "reason_category": "annotation_noise",
+          "reason": "更像播放/打开类操作指令，和 news_query 的 ontology 边界不稳定，本轮不据此改动训练集。"
+        }
+      ]
+    },
+    "out_of_label_space": {
+      "relabeled": [],
+      "added": [],
+      "removed": [],
+      "skipped": []
+    }
+  },
+  "analysis": {
+    "source_bad_case_file": "/root/autodl-tmp/lora_project/eval/intent_eval_validation/bad_case/knowledge.json",
+    "disputed_validation_cases": "/root/autodl-tmp/lora_project/analysis/disputed_validation_cases_knowledge.csv",
+    "disputed_validation_rule": "仅保留 official_label 可疑或需要二审的验证样本；能通过训练集归因优化解决的错误，优先优化训练集，但不直接复制 validation 原句或其轻微改写。"
+  }
+}

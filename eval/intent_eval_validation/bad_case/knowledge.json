@@ -1,0 +1,339 @@
+{
+  "news_query": [
+    {
+      "index": 87,
+      "user": "请识别这句话的意图类别：\n现在谁在一级方程式比赛中领先",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+      "parsed_intent": "qa_factoid",
+      "predicted_intent": "qa_factoid",
+      "is_correct": false
+    },
+    {
+      "index": 116,
+      "user": "请识别这句话的意图类别：\n请打开标题",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"play_podcasts\"}",
+      "parsed_intent": "play_podcasts",
+      "predicted_intent": "play_podcasts",
+      "is_correct": false
+    },
+    {
+      "index": 123,
+      "user": "请识别这句话的意图类别：\n谷歌助手",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 199,
+      "user": "请识别这句话的意图类别：\n纽约发生了什么事",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"recommendation_events\"}",
+      "parsed_intent": "recommendation_events",
+      "predicted_intent": "recommendation_events",
+      "is_correct": false
+    },
+    {
+      "index": 278,
+      "user": "请识别这句话的意图类别：\n把消息告诉我",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"email_query\"}",
+      "parsed_intent": "email_query",
+      "predicted_intent": "email_query",
+      "is_correct": false
+    },
+    {
+      "index": 302,
+      "user": "请识别这句话的意图类别：\n新供应商那边有任何进展吗",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"email_query\"}",
+      "parsed_intent": "email_query",
+      "predicted_intent": "email_query",
+      "is_correct": false
+    },
+    {
+      "index": 303,
+      "user": "请识别这句话的意图类别：\n空格有什么新奇之处",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 325,
+      "user": "请识别这句话的意图类别：\n洋基队昨晚赢了吗",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+      "parsed_intent": "qa_factoid",
+      "predicted_intent": "qa_factoid",
+      "is_correct": false
+    },
+    {
+      "index": 344,
+      "user": "请识别这句话的意图类别：\n抖音上有呼市新闻的新视频吗",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"social_query\"}",
+      "parsed_intent": "social_query",
+      "predicted_intent": "social_query",
+      "is_correct": false
+    },
+    {
+      "index": 519,
+      "user": "请识别这句话的意图类别：\n更新四月这个长颈鹿的信息",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+      "parsed_intent": "qa_factoid",
+      "predicted_intent": "qa_factoid",
+      "is_correct": false
+    },
+    {
+      "index": 573,
+      "user": "请识别这句话的意图类别：\n告诉我台风的最新消息",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"weather_query\"}",
+      "parsed_intent": "weather_query",
+      "predicted_intent": "weather_query",
+      "is_correct": false
+    },
+    {
+      "index": 619,
+      "user": "请识别这句话的意图类别：\n看中央电视台直播",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"play_radio\"}",
+      "parsed_intent": "play_radio",
+      "predicted_intent": "play_radio",
+      "is_correct": false
+    },
+    {
+      "index": 654,
+      "user": "请识别这句话的意图类别：\n杨幂和刘恺威复合了吗",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"qa_factoid\"}",
+      "parsed_intent": "qa_factoid",
+      "predicted_intent": "qa_factoid",
+      "is_correct": false
+    },
+    {
+      "index": 698,
+      "user": "请识别这句话的意图类别：\n国际贸易和商业市场",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 928,
+      "user": "请识别这句话的意图类别：\n二号到十五号之间发生了什么",
+      "gold_intent": "news_query",
+      "raw_prediction": "{\"intent\": \"calendar_query\"}",
+      "parsed_intent": "calendar_query",
+      "predicted_intent": "calendar_query",
+      "is_correct": false
+    }
+  ],
+  "qa_factoid": [
+    {
+      "index": 557,
+      "user": "请识别这句话的意图类别：\n什么时候日落",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"datetime_query\"}",
+      "parsed_intent": "datetime_query",
+      "predicted_intent": "datetime_query",
+      "is_correct": false
+    },
+    {
+      "index": 1548,
+      "user": "请识别这句话的意图类别：\n计算这个电阻的电阻",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1562,
+      "user": "请识别这句话的意图类别：\n告诉我为什么周星驰是一个比宋丹丹好的喜剧演员",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1570,
+      "user": "请识别这句话的意图类别：\n请给我有关阿米尔汗的下一部电影的信息",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1571,
+      "user": "请识别这句话的意图类别：\n一个也没有",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"lists_remove\"}",
+      "parsed_intent": "lists_remove",
+      "predicted_intent": "lists_remove",
+      "is_correct": false
+    },
+    {
+      "index": 1586,
+      "user": "请识别这句话的意图类别：\n有了你可以在互联网上收集到的所有信息你能否向我提供关于谁杀死了肯尼迪总统的最可能的解释",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"news_query\"}",
+      "parsed_intent": "news_query",
+      "predicted_intent": "news_query",
+      "is_correct": false
+    },
+    {
+      "index": 1588,
+      "user": "请识别这句话的意图类别：\n告诉我华罗庚和他的数学研究历程的故事",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1589,
+      "user": "请识别这句话的意图类别：\n以下问题要求您分析教师的目标和预期的行动",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1602,
+      "user": "请识别这句话的意图类别：\n特朗普的支持率是多少",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"news_query\"}",
+      "parsed_intent": "news_query",
+      "predicted_intent": "news_query",
+      "is_correct": false
+    },
+    {
+      "index": 1613,
+      "user": "请识别这句话的意图类别：\n为什么天空是蓝色的",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1622,
+      "user": "请识别这句话的意图类别：\n果冻丸不含卡路里吗",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1664,
+      "user": "请识别这句话的意图类别：\n你能告诉我美元兑卢比的汇率吗",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"qa_currency\"}",
+      "parsed_intent": "qa_currency",
+      "predicted_intent": "qa_currency",
+      "is_correct": false
+    },
+    {
+      "index": 1672,
+      "user": "请识别这句话的意图类别：\n什么是峡湾",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"qa_definition\"}",
+      "parsed_intent": "qa_definition",
+      "predicted_intent": "qa_definition",
+      "is_correct": false
+    },
+    {
+      "index": 1681,
+      "user": "请识别这句话的意图类别：\n什么是百慕大三角",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"qa_definition\"}",
+      "parsed_intent": "qa_definition",
+      "predicted_intent": "qa_definition",
+      "is_correct": false
+    },
+    {
+      "index": 1687,
+      "user": "请识别这句话的意图类别：\n裤裙是什么类型的裤子",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"qa_definition\"}",
+      "parsed_intent": "qa_definition",
+      "predicted_intent": "qa_definition",
+      "is_correct": false
+    },
+    {
+      "index": 1716,
+      "user": "请识别这句话的意图类别：\n描述当前的政治",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"news_query\"}",
+      "parsed_intent": "news_query",
+      "predicted_intent": "news_query",
+      "is_correct": false
+    },
+    {
+      "index": 1721,
+      "user": "请识别这句话的意图类别：\n平克正在录制新专辑吗",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"music_query\"}",
+      "parsed_intent": "music_query",
+      "predicted_intent": "music_query",
+      "is_correct": false
+    },
+    {
+      "index": 1737,
+      "user": "请识别这句话的意图类别：\n向我解释重力是如何运作的",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"general_quirky\"}",
+      "parsed_intent": "general_quirky",
+      "predicted_intent": "general_quirky",
+      "is_correct": false
+    },
+    {
+      "index": 1782,
+      "user": "请识别这句话的意图类别：\n这周特朗普在做什么",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"news_query\"}",
+      "parsed_intent": "news_query",
+      "predicted_intent": "news_query",
+      "is_correct": false
+    },
+    {
+      "index": 1791,
+      "user": "请识别这句话的意图类别：\n世界",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"news_query\"}",
+      "parsed_intent": "news_query",
+      "predicted_intent": "news_query",
+      "is_correct": false
+    },
+    {
+      "index": 1800,
+      "user": "请识别这句话的意图类别：\n计算指数函数从零到五的近似积分",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"qa_maths\"}",
+      "parsed_intent": "qa_maths",
+      "predicted_intent": "qa_maths",
+      "is_correct": false
+    },
+    {
+      "index": 1801,
+      "user": "请识别这句话的意图类别：\n请告诉我英国脱欧在长期和中期内将如何影响欧盟国民",
+      "gold_intent": "qa_factoid",
+      "raw_prediction": "{\"intent\": \"news_query\"}",
+      "parsed_intent": "news_query",
+      "predicted_intent": "news_query",
+      "is_correct": false
+    }
+  ]
+}
