@@ -18,7 +18,7 @@
 {
   "intent": "iot_hue_lightdim",
   "domain": "iot",
-  "route": "SmartHomeLightSkill"
+  "route": "SmartHomeSkill"
 }
 ```
 
@@ -26,6 +26,7 @@
 
 - 基于 `Qwen3-4B + LoRA` 完成 60 类中文任务型意图识别指令微调，输出严格 JSON intent。
 - 构建独立离线评测脚本，覆盖 exact match accuracy、macro-F1、weighted-F1、逐类指标、混淆矩阵和 bad case 明细。
+- 增加 `bert-base-chinese` sequence classification 基线，在同一测试集上与 Qwen3-LoRA 做公平对比。
 - 对验证集进行完整错误归因，定位 `general_quirky`、`qa_factoid`、`calendar_query`、`news_query` 等边界模糊类。
 - 做了定向数据治理消融实验，发现局部边界类可改善，但整体 macro-F1 小幅下降，进一步验证瓶颈主要来自标签体系一致性和长尾分布，而非单纯训练参数。
 - 完成 merge/export、vLLM OpenAI-compatible 服务验证和 EvalScope 并发压测，可作为任务型对话系统的轻量技能路由 demo。
@@ -67,6 +68,7 @@ transport / weather
 数据转换
   -> LLaMA-Factory SFT/LoRA 微调
   -> 独立验证集评测与模型选择
+  -> BERT 分类基线对比
   -> bad case 归因与数据治理实验
   -> 测试集最终评估
   -> merge/export
@@ -113,6 +115,26 @@ transport / weather
 - `accuracy` 与 `weighted-F1` 接近，说明高频意图整体稳定。
 - `macro-F1` 明显低于 `weighted-F1`，说明长尾类和边界模糊类仍是主要瓶颈。
 - `__PARSE_ERROR__ = 0`，`__UNKNOWN_LABEL__ = 3`，说明主要问题来自真实分类边界，而不是输出协议失败。
+
+## BERT 基线对比
+
+为避免只报告生成式大模型结果，本项目增加了 `bert-base-chinese` 分类基线。BERT baseline 使用相同的 train / validation / test 划分和 60 类标签空间，训练时以验证集 `macro_f1` 选择 best checkpoint，测试集评测产物位于：
+
+- `eval/bert_baseline`
+
+测试集对比：
+
+| Model | Accuracy | Macro-F1 | Weighted-F1 | Samples |
+| --- | ---: | ---: | ---: | ---: |
+| `bert-base-chinese` baseline | `0.8638` | `0.7917` | `0.8625` | `2974` |
+| `Qwen3-4B + LoRA` | `0.8722` | `0.8291` | `0.8723` | `2974` |
+| Delta | `+0.0084` | `+0.0375` | `+0.0098` | `0` |
+
+结论：
+
+- Qwen3-LoRA 在 `macro-F1` 上高出 `3.75` 个百分点，说明收益主要体现在类别均衡性和长尾表现，而不是只提升高频类 accuracy。
+- BERT 在部分边界类上仍更强，例如 `qa_factoid`、`recommendation_locations`、`takeaway_order`，说明瓶颈并非单纯模型容量问题。
+- 更合理的解释是：生成式大模型微调提高了整体长尾均衡性，但最终上限仍受 intent ontology、一致标注口径和相邻意图边界影响。
 
 ## 测试集错误概览
 
@@ -279,6 +301,9 @@ lora_project/
 ├─ scripts/
 │  ├─ prepare_dataset.py      # 数据转换
 │  ├─ evaluate_intent.py      # 离线评测
+│  ├─ bert_baseline_common.py # BERT 基线公共工具
+│  ├─ train_bert_baseline.py  # BERT 基线训练
+│  ├─ evaluate_bert_baseline.py # BERT 基线评测与对比
 │  ├─ cleanup_*.py            # 数据治理实验脚本
 │  ├─ export_merged_model.sh  # LoRA merge/export
 │  ├─ run_vllm_server.sh      # vLLM 服务启动
@@ -287,7 +312,8 @@ lora_project/
 │  ├─ test_vllm_openai.py     # OpenAI-compatible 接口测试
 │  └─ demo_skill_router.py    # 技能路由 demo
 ├─ eval/
-│  └─ intent_eval_merged/     # 最终测试集评测结果
+│  ├─ intent_eval_merged/     # 最终测试集评测结果
+│  ├─ bert_baseline/          # BERT 基线评测与对比结果
 │  └─ evalscope_perf/         # 服务化压测摘要结果
 ├─ analysis/                  # 验证集争议样本和 bad case 分析
 ├─ outputs/                   # 训练/导出产物
@@ -340,6 +366,15 @@ python scripts/evaluate_intent.py \
   --test-file data/processed/test.jsonl \
   --label-space-file data/processed/label_space.json \
   --output-dir eval/intent_eval_merged
+```
+
+训练并评测 BERT baseline：
+
+```bash
+python scripts/train_bert_baseline.py
+python scripts/evaluate_bert_baseline.py \
+  --model-name-or-path outputs/bert_baseline_best \
+  --output-dir eval/bert_baseline
 ```
 
 启动 vLLM 服务并测试：
@@ -399,7 +434,7 @@ benchmarks/evalscope/query_template.json
 
 ## 项目结论
 
-对于任务型对话 NLU，模型微调只是闭环的一部分。最终效果更多受标签体系设计、相邻意图边界、长尾分布和评测规范影响。
+对于任务型对话 NLU，模型微调只是闭环的一部分。BERT baseline 证明 Qwen3-LoRA 相比传统 encoder 分类模型有明确的整体 macro-F1 收益，但最终效果仍更多受标签体系设计、相邻意图边界、长尾分布和评测规范影响。
 
 在本项目中，最终错误主要来自真实语义边界：
 

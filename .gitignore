@@ -74,6 +74,15 @@ eval/*
 !eval/intent_eval_validation_v2/confusion_matrix.png
 !eval/intent_eval_validation_v2/per_intent_f1_bottom.png
 
+!eval/bert_baseline/
+!eval/bert_baseline/summary.json
+!eval/bert_baseline/metrics.json
+!eval/bert_baseline/per_intent_metrics.csv
+!eval/bert_baseline/confusion_matrix.csv
+!eval/bert_baseline/confusion_matrix.png
+!eval/bert_baseline/per_intent_f1_bottom.png
+!eval/bert_baseline/comparison_summary.md
+
 eval/**/predictions.jsonl
 eval/**/*debug*/
 

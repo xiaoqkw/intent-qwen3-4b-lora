@@ -1,0 +1,862 @@
+{
+  "num_samples": 2974,
+  "intent_exact_match_accuracy": 0.8638197713517148,
+  "accuracy": 0.8638197713517148,
+  "macro_f1": 0.791667556293719,
+  "weighted_f1": 0.8624823272817974,
+  "labels": [
+    "alarm_query",
+    "alarm_remove",
+    "alarm_set",
+    "audio_volume_down",
+    "audio_volume_mute",
+    "audio_volume_other",
+    "audio_volume_up",
+    "calendar_query",
+    "calendar_remove",
+    "calendar_set",
+    "cooking_query",
+    "cooking_recipe",
+    "datetime_convert",
+    "datetime_query",
+    "email_addcontact",
+    "email_query",
+    "email_querycontact",
+    "email_sendemail",
+    "general_greet",
+    "general_joke",
+    "general_quirky",
+    "iot_cleaning",
+    "iot_coffee",
+    "iot_hue_lightchange",
+    "iot_hue_lightdim",
+    "iot_hue_lightoff",
+    "iot_hue_lighton",
+    "iot_hue_lightup",
+    "iot_wemo_off",
+    "iot_wemo_on",
+    "lists_createoradd",
+    "lists_query",
+    "lists_remove",
+    "music_dislikeness",
+    "music_likeness",
+    "music_query",
+    "music_settings",
+    "news_query",
+    "play_audiobook",
+    "play_game",
+    "play_music",
+    "play_podcasts",
+    "play_radio",
+    "qa_currency",
+    "qa_definition",
+    "qa_factoid",
+    "qa_maths",
+    "qa_stock",
+    "recommendation_events",
+    "recommendation_locations",
+    "recommendation_movies",
+    "social_post",
+    "social_query",
+    "takeaway_order",
+    "takeaway_query",
+    "transport_query",
+    "transport_taxi",
+    "transport_ticket",
+    "transport_traffic",
+    "weather_query"
+  ],
+  "per_intent_metrics": {
+    "alarm_query": {
+      "precision": 1.0,
+      "recall": 0.9411764705882353,
+      "f1": 0.9696969696969697,
+      "support": 34.0
+    },
+    "alarm_remove": {
+      "precision": 0.9545454545454546,
+      "recall": 1.0,
+      "f1": 0.9767441860465116,
+      "support": 21.0
+    },
+    "alarm_set": {
+      "precision": 0.8666666666666667,
+      "recall": 0.9512195121951219,
+      "f1": 0.9069767441860465,
+      "support": 41.0
+    },
+    "audio_volume_down": {
+      "precision": 0.9166666666666666,
+      "recall": 1.0,
+      "f1": 0.9565217391304348,
+      "support": 11.0
+    },
+    "audio_volume_mute": {
+      "precision": 0.8285714285714286,
+      "recall": 0.90625,
+      "f1": 0.8656716417910447,
+      "support": 32.0
+    },
+    "audio_volume_other": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 6.0
+    },
+    "audio_volume_up": {
+      "precision": 0.625,
+      "recall": 0.7692307692307693,
+      "f1": 0.6896551724137931,
+      "support": 13.0
+    },
+    "calendar_query": {
+      "precision": 0.7421875,
+      "recall": 0.753968253968254,
+      "f1": 0.7480314960629921,
+      "support": 126.0
+    },
+    "calendar_remove": {
+      "precision": 0.8873239436619719,
+      "recall": 0.9402985074626866,
+      "f1": 0.9130434782608695,
+      "support": 67.0
+    },
+    "calendar_set": {
+      "precision": 0.9090909090909091,
+      "recall": 0.9090909090909091,
+      "f1": 0.9090909090909091,
+      "support": 209.0
+    },
+    "cooking_query": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0.0
+    },
+    "cooking_recipe": {
+      "precision": 0.9705882352941176,
+      "recall": 0.9166666666666666,
+      "f1": 0.9428571428571428,
+      "support": 72.0
+    },
+    "datetime_convert": {
+      "precision": 0.9230769230769231,
+      "recall": 0.8,
+      "f1": 0.8571428571428571,
+      "support": 15.0
+    },
+    "datetime_query": {
+      "precision": 0.9148936170212766,
+      "recall": 0.9772727272727273,
+      "f1": 0.945054945054945,
+      "support": 88.0
+    },
+    "email_addcontact": {
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "f1": 0.5714285714285714,
+      "support": 12.0
+    },
+    "email_query": {
+      "precision": 0.9487179487179487,
+      "recall": 0.9327731092436975,
+      "f1": 0.940677966101695,
+      "support": 119.0
+    },
+    "email_querycontact": {
+      "precision": 0.696969696969697,
+      "recall": 0.8846153846153846,
+      "f1": 0.7796610169491526,
+      "support": 26.0
+    },
+    "email_sendemail": {
+      "precision": 0.9454545454545454,
+      "recall": 0.9122807017543859,
+      "f1": 0.9285714285714286,
+      "support": 114.0
+    },
+    "general_greet": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1.0
+    },
+    "general_joke": {
+      "precision": 0.9473684210526315,
+      "recall": 0.9473684210526315,
+      "f1": 0.9473684210526315,
+      "support": 19.0
+    },
+    "general_quirky": {
+      "precision": 0.6493506493506493,
+      "recall": 0.591715976331361,
+      "f1": 0.6191950464396285,
+      "support": 169.0
+    },
+    "iot_cleaning": {
+      "precision": 0.96,
+      "recall": 0.9230769230769231,
+      "f1": 0.9411764705882353,
+      "support": 26.0
+    },
+    "iot_coffee": {
+      "precision": 0.9210526315789473,
+      "recall": 0.9722222222222222,
+      "f1": 0.9459459459459459,
+      "support": 36.0
+    },
+    "iot_hue_lightchange": {
+      "precision": 0.8717948717948718,
+      "recall": 0.9444444444444444,
+      "f1": 0.9066666666666666,
+      "support": 36.0
+    },
+    "iot_hue_lightdim": {
+      "precision": 0.9,
+      "recall": 0.8571428571428571,
+      "f1": 0.8780487804878049,
+      "support": 21.0
+    },
+    "iot_hue_lightoff": {
+      "precision": 0.9534883720930233,
+      "recall": 0.9534883720930233,
+      "f1": 0.9534883720930233,
+      "support": 43.0
+    },
+    "iot_hue_lighton": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 3.0
+    },
+    "iot_hue_lightup": {
+      "precision": 0.8518518518518519,
+      "recall": 0.8518518518518519,
+      "f1": 0.8518518518518519,
+      "support": 27.0
+    },
+    "iot_wemo_off": {
+      "precision": 1.0,
+      "recall": 0.9444444444444444,
+      "f1": 0.9714285714285714,
+      "support": 18.0
+    },
+    "iot_wemo_on": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1": 0.8421052631578947,
+      "support": 10.0
+    },
+    "lists_createoradd": {
+      "precision": 0.825,
+      "recall": 0.8461538461538461,
+      "f1": 0.8354430379746836,
+      "support": 39.0
+    },
+    "lists_query": {
+      "precision": 0.9069767441860465,
+      "recall": 0.7647058823529411,
+      "f1": 0.8297872340425532,
+      "support": 51.0
+    },
+    "lists_remove": {
+      "precision": 0.9387755102040817,
+      "recall": 0.8846153846153846,
+      "f1": 0.9108910891089109,
+      "support": 52.0
+    },
+    "music_dislikeness": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4,
+      "support": 4.0
+    },
+    "music_likeness": {
+      "precision": 0.8,
+      "recall": 0.7777777777777778,
+      "f1": 0.7887323943661971,
+      "support": 36.0
+    },
+    "music_query": {
+      "precision": 0.9393939393939394,
+      "recall": 0.8857142857142857,
+      "f1": 0.9117647058823529,
+      "support": 35.0
+    },
+    "music_settings": {
+      "precision": 0.3333333333333333,
+      "recall": 0.16666666666666666,
+      "f1": 0.2222222222222222,
+      "support": 6.0
+    },
+    "news_query": {
+      "precision": 0.7762237762237763,
+      "recall": 0.8951612903225806,
+      "f1": 0.8314606741573034,
+      "support": 124.0
+    },
+    "play_audiobook": {
+      "precision": 0.7906976744186046,
+      "recall": 0.8292682926829268,
+      "f1": 0.8095238095238095,
+      "support": 41.0
+    },
+    "play_game": {
+      "precision": 0.9142857142857143,
+      "recall": 0.9142857142857143,
+      "f1": 0.9142857142857143,
+      "support": 35.0
+    },
+    "play_music": {
+      "precision": 0.8926553672316384,
+      "recall": 0.8977272727272727,
+      "f1": 0.8951841359773371,
+      "support": 176.0
+    },
+    "play_podcasts": {
+      "precision": 0.9649122807017544,
+      "recall": 0.873015873015873,
+      "f1": 0.9166666666666666,
+      "support": 63.0
+    },
+    "play_radio": {
+      "precision": 0.7922077922077922,
+      "recall": 0.8472222222222222,
+      "f1": 0.8187919463087249,
+      "support": 72.0
+    },
+    "qa_currency": {
+      "precision": 0.9512195121951219,
+      "recall": 1.0,
+      "f1": 0.975,
+      "support": 39.0
+    },
+    "qa_definition": {
+      "precision": 0.9433962264150944,
+      "recall": 0.8771929824561403,
+      "f1": 0.9090909090909091,
+      "support": 57.0
+    },
+    "qa_factoid": {
+      "precision": 0.8129032258064516,
+      "recall": 0.8936170212765957,
+      "f1": 0.8513513513513513,
+      "support": 141.0
+    },
+    "qa_maths": {
+      "precision": 1.0,
+      "recall": 0.88,
+      "f1": 0.9361702127659575,
+      "support": 25.0
+    },
+    "qa_stock": {
+      "precision": 0.8518518518518519,
+      "recall": 0.8846153846153846,
+      "f1": 0.8679245283018868,
+      "support": 26.0
+    },
+    "recommendation_events": {
+      "precision": 0.7333333333333333,
+      "recall": 0.7674418604651163,
+      "f1": 0.75,
+      "support": 43.0
+    },
+    "recommendation_locations": {
+      "precision": 0.717948717948718,
+      "recall": 0.9032258064516129,
+      "f1": 0.8,
+      "support": 31.0
+    },
+    "recommendation_movies": {
+      "precision": 0.782608695652174,
+      "recall": 0.9,
+      "f1": 0.8372093023255814,
+      "support": 20.0
+    },
+    "social_post": {
+      "precision": 0.9861111111111112,
+      "recall": 0.8765432098765432,
+      "f1": 0.9281045751633987,
+      "support": 81.0
+    },
+    "social_query": {
+      "precision": 0.9090909090909091,
+      "recall": 0.8,
+      "f1": 0.851063829787234,
+      "support": 25.0
+    },
+    "takeaway_order": {
+      "precision": 0.8,
+      "recall": 0.9090909090909091,
+      "f1": 0.851063829787234,
+      "support": 22.0
+    },
+    "takeaway_query": {
+      "precision": 0.9333333333333333,
+      "recall": 0.8,
+      "f1": 0.8615384615384616,
+      "support": 35.0
+    },
+    "transport_query": {
+      "precision": 0.7678571428571429,
+      "recall": 0.8431372549019608,
+      "f1": 0.8037383177570093,
+      "support": 51.0
+    },
+    "transport_taxi": {
+      "precision": 0.875,
+      "recall": 0.9130434782608695,
+      "f1": 0.8936170212765957,
+      "support": 23.0
+    },
+    "transport_ticket": {
+      "precision": 0.9615384615384616,
+      "recall": 0.7142857142857143,
+      "f1": 0.819672131147541,
+      "support": 35.0
+    },
+    "transport_traffic": {
+      "precision": 0.7222222222222222,
+      "recall": 0.8666666666666667,
+      "f1": 0.7878787878787878,
+      "support": 15.0
+    },
+    "weather_query": {
+      "precision": 0.9657534246575342,
+      "recall": 0.9038461538461539,
+      "f1": 0.9337748344370861,
+      "support": 156.0
+    }
+  },
+  "classification_report": {
+    "alarm_query": {
+      "precision": 1.0,
+      "recall": 0.9411764705882353,
+      "f1-score": 0.9696969696969697,
+      "support": 34.0
+    },
+    "alarm_remove": {
+      "precision": 0.9545454545454546,
+      "recall": 1.0,
+      "f1-score": 0.9767441860465116,
+      "support": 21.0
+    },
+    "alarm_set": {
+      "precision": 0.8666666666666667,
+      "recall": 0.9512195121951219,
+      "f1-score": 0.9069767441860465,
+      "support": 41.0
+    },
+    "audio_volume_down": {
+      "precision": 0.9166666666666666,
+      "recall": 1.0,
+      "f1-score": 0.9565217391304348,
+      "support": 11.0
+    },
+    "audio_volume_mute": {
+      "precision": 0.8285714285714286,
+      "recall": 0.90625,
+      "f1-score": 0.8656716417910447,
+      "support": 32.0
+    },
+    "audio_volume_other": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 6.0
+    },
+    "audio_volume_up": {
+      "precision": 0.625,
+      "recall": 0.7692307692307693,
+      "f1-score": 0.6896551724137931,
+      "support": 13.0
+    },
+    "calendar_query": {
+      "precision": 0.7421875,
+      "recall": 0.753968253968254,
+      "f1-score": 0.7480314960629921,
+      "support": 126.0
+    },
+    "calendar_remove": {
+      "precision": 0.8873239436619719,
+      "recall": 0.9402985074626866,
+      "f1-score": 0.9130434782608695,
+      "support": 67.0
+    },
+    "calendar_set": {
+      "precision": 0.9090909090909091,
+      "recall": 0.9090909090909091,
+      "f1-score": 0.9090909090909091,
+      "support": 209.0
+    },
+    "cooking_query": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "cooking_recipe": {
+      "precision": 0.9705882352941176,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9428571428571428,
+      "support": 72.0
+    },
+    "datetime_convert": {
+      "precision": 0.9230769230769231,
+      "recall": 0.8,
+      "f1-score": 0.8571428571428571,
+      "support": 15.0
+    },
+    "datetime_query": {
+      "precision": 0.9148936170212766,
+      "recall": 0.9772727272727273,
+      "f1-score": 0.945054945054945,
+      "support": 88.0
+    },
+    "email_addcontact": {
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.5714285714285714,
+      "support": 12.0
+    },
+    "email_query": {
+      "precision": 0.9487179487179487,
+      "recall": 0.9327731092436975,
+      "f1-score": 0.940677966101695,
+      "support": 119.0
+    },
+    "email_querycontact": {
+      "precision": 0.696969696969697,
+      "recall": 0.8846153846153846,
+      "f1-score": 0.7796610169491526,
+      "support": 26.0
+    },
+    "email_sendemail": {
+      "precision": 0.9454545454545454,
+      "recall": 0.9122807017543859,
+      "f1-score": 0.9285714285714286,
+      "support": 114.0
+    },
+    "general_greet": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1.0
+    },
+    "general_joke": {
+      "precision": 0.9473684210526315,
+      "recall": 0.9473684210526315,
+      "f1-score": 0.9473684210526315,
+      "support": 19.0
+    },
+    "general_quirky": {
+      "precision": 0.6493506493506493,
+      "recall": 0.591715976331361,
+      "f1-score": 0.6191950464396285,
+      "support": 169.0
+    },
+    "iot_cleaning": {
+      "precision": 0.96,
+      "recall": 0.9230769230769231,
+      "f1-score": 0.9411764705882353,
+      "support": 26.0
+    },
+    "iot_coffee": {
+      "precision": 0.9210526315789473,
+      "recall": 0.9722222222222222,
+      "f1-score": 0.9459459459459459,
+      "support": 36.0
+    },
+    "iot_hue_lightchange": {
+      "precision": 0.8717948717948718,
+      "recall": 0.9444444444444444,
+      "f1-score": 0.9066666666666666,
+      "support": 36.0
+    },
+    "iot_hue_lightdim": {
+      "precision": 0.9,
+      "recall": 0.8571428571428571,
+      "f1-score": 0.8780487804878049,
+      "support": 21.0
+    },
+    "iot_hue_lightoff": {
+      "precision": 0.9534883720930233,
+      "recall": 0.9534883720930233,
+      "f1-score": 0.9534883720930233,
+      "support": 43.0
+    },
+    "iot_hue_lighton": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 3.0
+    },
+    "iot_hue_lightup": {
+      "precision": 0.8518518518518519,
+      "recall": 0.8518518518518519,
+      "f1-score": 0.8518518518518519,
+      "support": 27.0
+    },
+    "iot_wemo_off": {
+      "precision": 1.0,
+      "recall": 0.9444444444444444,
+      "f1-score": 0.9714285714285714,
+      "support": 18.0
+    },
+    "iot_wemo_on": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1-score": 0.8421052631578947,
+      "support": 10.0
+    },
+    "lists_createoradd": {
+      "precision": 0.825,
+      "recall": 0.8461538461538461,
+      "f1-score": 0.8354430379746836,
+      "support": 39.0
+    },
+    "lists_query": {
+      "precision": 0.9069767441860465,
+      "recall": 0.7647058823529411,
+      "f1-score": 0.8297872340425532,
+      "support": 51.0
+    },
+    "lists_remove": {
+      "precision": 0.9387755102040817,
+      "recall": 0.8846153846153846,
+      "f1-score": 0.9108910891089109,
+      "support": 52.0
+    },
+    "music_dislikeness": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1-score": 0.4,
+      "support": 4.0
+    },
+    "music_likeness": {
+      "precision": 0.8,
+      "recall": 0.7777777777777778,
+      "f1-score": 0.7887323943661971,
+      "support": 36.0
+    },
+    "music_query": {
+      "precision": 0.9393939393939394,
+      "recall": 0.8857142857142857,
+      "f1-score": 0.9117647058823529,
+      "support": 35.0
+    },
+    "music_settings": {
+      "precision": 0.3333333333333333,
+      "recall": 0.16666666666666666,
+      "f1-score": 0.2222222222222222,
+      "support": 6.0
+    },
+    "news_query": {
+      "precision": 0.7762237762237763,
+      "recall": 0.8951612903225806,
+      "f1-score": 0.8314606741573034,
+      "support": 124.0
+    },
+    "play_audiobook": {
+      "precision": 0.7906976744186046,
+      "recall": 0.8292682926829268,
+      "f1-score": 0.8095238095238095,
+      "support": 41.0
+    },
+    "play_game": {
+      "precision": 0.9142857142857143,
+      "recall": 0.9142857142857143,
+      "f1-score": 0.9142857142857143,
+      "support": 35.0
+    },
+    "play_music": {
+      "precision": 0.8926553672316384,
+      "recall": 0.8977272727272727,
+      "f1-score": 0.8951841359773371,
+      "support": 176.0
+    },
+    "play_podcasts": {
+      "precision": 0.9649122807017544,
+      "recall": 0.873015873015873,
+      "f1-score": 0.9166666666666666,
+      "support": 63.0
+    },
+    "play_radio": {
+      "precision": 0.7922077922077922,
+      "recall": 0.8472222222222222,
+      "f1-score": 0.8187919463087249,
+      "support": 72.0
+    },
+    "qa_currency": {
+      "precision": 0.9512195121951219,
+      "recall": 1.0,
+      "f1-score": 0.975,
+      "support": 39.0
+    },
+    "qa_definition": {
+      "precision": 0.9433962264150944,
+      "recall": 0.8771929824561403,
+      "f1-score": 0.9090909090909091,
+      "support": 57.0
+    },
+    "qa_factoid": {
+      "precision": 0.8129032258064516,
+      "recall": 0.8936170212765957,
+      "f1-score": 0.8513513513513513,
+      "support": 141.0
+    },
+    "qa_maths": {
+      "precision": 1.0,
+      "recall": 0.88,
+      "f1-score": 0.9361702127659575,
+      "support": 25.0
+    },
+    "qa_stock": {
+      "precision": 0.8518518518518519,
+      "recall": 0.8846153846153846,
+      "f1-score": 0.8679245283018868,
+      "support": 26.0
+    },
+    "recommendation_events": {
+      "precision": 0.7333333333333333,
+      "recall": 0.7674418604651163,
+      "f1-score": 0.75,
+      "support": 43.0
+    },
+    "recommendation_locations": {
+      "precision": 0.717948717948718,
+      "recall": 0.9032258064516129,
+      "f1-score": 0.8,
+      "support": 31.0
+    },
+    "recommendation_movies": {
+      "precision": 0.782608695652174,
+      "recall": 0.9,
+      "f1-score": 0.8372093023255814,
+      "support": 20.0
+    },
+    "social_post": {
+      "precision": 0.9861111111111112,
+      "recall": 0.8765432098765432,
+      "f1-score": 0.9281045751633987,
+      "support": 81.0
+    },
+    "social_query": {
+      "precision": 0.9090909090909091,
+      "recall": 0.8,
+      "f1-score": 0.851063829787234,
+      "support": 25.0
+    },
+    "takeaway_order": {
+      "precision": 0.8,
+      "recall": 0.9090909090909091,
+      "f1-score": 0.851063829787234,
+      "support": 22.0
+    },
+    "takeaway_query": {
+      "precision": 0.9333333333333333,
+      "recall": 0.8,
+      "f1-score": 0.8615384615384616,
+      "support": 35.0
+    },
+    "transport_query": {
+      "precision": 0.7678571428571429,
+      "recall": 0.8431372549019608,
+      "f1-score": 0.8037383177570093,
+      "support": 51.0
+    },
+    "transport_taxi": {
+      "precision": 0.875,
+      "recall": 0.9130434782608695,
+      "f1-score": 0.8936170212765957,
+      "support": 23.0
+    },
+    "transport_ticket": {
+      "precision": 0.9615384615384616,
+      "recall": 0.7142857142857143,
+      "f1-score": 0.819672131147541,
+      "support": 35.0
+    },
+    "transport_traffic": {
+      "precision": 0.7222222222222222,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.7878787878787878,
+      "support": 15.0
+    },
+    "weather_query": {
+      "precision": 0.9657534246575342,
+      "recall": 0.9038461538461539,
+      "f1-score": 0.9337748344370861,
+      "support": 156.0
+    },
+    "accuracy": 0.8638197713517148,
+    "macro avg": {
+      "precision": 0.8027029920424769,
+      "recall": 0.793538102369107,
+      "f1-score": 0.791667556293719,
+      "support": 2974.0
+    },
+    "weighted avg": {
+      "precision": 0.8652491595810683,
+      "recall": 0.8638197713517148,
+      "f1-score": 0.8624823272817974,
+      "support": 2974.0
+    }
+  },
+  "prediction_error_breakdown": {
+    "weather_query": 5,
+    "audio_volume_mute": 6,
+    "iot_hue_lightoff": 2,
+    "general_quirky": 54,
+    "play_audiobook": 9,
+    "qa_currency": 2,
+    "iot_hue_lightup": 4,
+    "music_likeness": 7,
+    "play_radio": 16,
+    "lists_createoradd": 7,
+    "qa_stock": 4,
+    "takeaway_order": 5,
+    "alarm_set": 6,
+    "play_music": 19,
+    "audio_volume_up": 6,
+    "music_settings": 2,
+    "calendar_query": 33,
+    "transport_taxi": 3,
+    "iot_hue_lightdim": 2,
+    "alarm_remove": 1,
+    "news_query": 32,
+    "iot_hue_lightchange": 5,
+    "audio_volume_down": 1,
+    "recommendation_events": 12,
+    "qa_factoid": 29,
+    "iot_coffee": 3,
+    "play_game": 3,
+    "datetime_query": 8,
+    "recommendation_locations": 11,
+    "iot_cleaning": 1,
+    "datetime_convert": 1,
+    "transport_traffic": 5,
+    "calendar_set": 19,
+    "lists_remove": 3,
+    "email_query": 6,
+    "email_querycontact": 10,
+    "music_query": 2,
+    "transport_query": 13,
+    "iot_hue_lighton": 1,
+    "iot_wemo_on": 1,
+    "recommendation_movies": 5,
+    "play_podcasts": 2,
+    "general_greet": 1,
+    "general_joke": 1,
+    "social_post": 1,
+    "lists_query": 4,
+    "calendar_remove": 8,
+    "takeaway_query": 2,
+    "email_addcontact": 8,
+    "transport_ticket": 1,
+    "qa_definition": 3,
+    "cooking_recipe": 2,
+    "email_sendemail": 6,
+    "social_query": 2
+  }
+}

@@ -69,6 +69,15 @@ conda activate vllm-qwen3-4b
 - `vllm`
 - `requests`
 
+如果你要运行仓库里的 `bert-base-chinese` baseline 训练脚本，还需要确认
+训练环境里已经安装 `tensorboard`，因为训练日志固定写到 `/root/tf-logs`。
+
+如果当前 `lora-qwen35` 环境是旧环境，建议额外执行一次：
+
+```bash
+python -m pip install tensorboard
+```
+
 建议在训练或启动 Web UI 之前设置这些环境变量：
 
 ```bash
@@ -354,7 +363,118 @@ python scripts/evaluate_intent.py \
 - 当前意图识别项目的正式评测不要依赖其内置 `eval`
 - 训练阶段仍可使用 LLaMA-Factory 自带验证集 loss 监控训练过程
 
-## 6. vLLM 部署
+## 6. BERT Baseline
+
+项目里额外提供了一个公平的 encoder-only 分类基线，使用
+`bert-base-chinese` 在与 Qwen3-LoRA 相同的数据划分上训练和评测。
+
+对应脚本：
+
+- `scripts/train_bert_baseline.py`
+- `scripts/evaluate_bert_baseline.py`
+- `scripts/bert_baseline_common.py`
+
+这套 baseline 的实现约束：
+
+- 训练输入直接来自 `data/processed/train.jsonl` / `validation.jsonl`
+- 测试输入直接来自 `data/processed/test.jsonl`
+- 标签空间固定来自 `data/processed/label_space.json`
+- 会强校验 `user.content` 的固定前缀
+  `请识别这句话的意图类别：\n`
+- 匹配后剥离此前缀，只把原始用户句子送入 encoder
+- 训练输出目录默认是 `outputs/bert_baseline`
+- TensorBoard 日志目录固定是 `/root/tf-logs`
+- 最终评测输出目录默认是 `eval/bert_baseline`
+
+训练脚本只负责训练和保存模型，不负责 test 评测：
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate lora-qwen35
+
+cd /root/autodl-tmp/lora_project
+export HF_ENDPOINT=https://hf-mirror.com
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+
+python scripts/train_bert_baseline.py \
+  --output-dir outputs/bert_baseline
+```
+
+默认训练参数已经在脚本里固化，包括：
+
+- `save_total_limit=2`
+- `eval_strategy=steps`
+- `save_strategy=steps`
+- `logging_strategy=steps`
+- `logging_dir=/root/tf-logs`
+
+训练结束后，脚本还会额外生成两份和 best checkpoint 相关的产物：
+
+- `outputs/bert_baseline/best_model_info.json`
+- `outputs/bert_baseline_best/`
+
+其中：
+
+- `best_model_info.json` 会记录 `best_model_checkpoint`、`best_metric`
+- `outputs/bert_baseline_best/` 是从 best checkpoint 复制出来的独立目录
+- 如果你后续只想评估最佳模型，直接把
+  `--model-name-or-path` 指向 `outputs/bert_baseline_best` 即可
+
+如果你只想做小样本 dry-run，可以使用：
+
+```bash
+export HF_ENDPOINT=https://hf-mirror.com
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+
+python scripts/train_bert_baseline.py \
+  --output-dir outputs/bert_baseline_debug \
+  --max-train-samples 256 \
+  --max-eval-samples 128
+```
+
+训练完成后，再单独跑测试集评估：
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate lora-qwen35
+
+cd /root/autodl-tmp/lora_project
+export HF_ENDPOINT=https://hf-mirror.com
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+
+python scripts/evaluate_bert_baseline.py \
+  --model-name-or-path outputs/bert_baseline \
+  --output-dir eval/bert_baseline
+```
+
+评估脚本会输出：
+
+- `metrics.json`
+- `summary.json`
+- `predictions.jsonl`
+- `per_intent_metrics.csv`
+- `confusion_matrix.csv`
+- `confusion_matrix.png`
+- `per_intent_f1_bottom.png`
+
+如果使用完整测试集评估，脚本还会额外生成：
+
+- `comparison_summary.md`
+
+这个摘要会固定对比：
+
+- BERT 结果：当前 `eval/bert_baseline`
+- Qwen 结果：`eval/intent_eval_merged`
+
+注意事项：
+
+- `comparison_summary.md` 只有在完整测试集评估时才会生成
+- 如果传了 `--max-test-samples` 做 dry-run，评估脚本不会生成最终对比摘要
+- 评估脚本启动时会先检查 `eval/intent_eval_merged/metrics.json`
+  和 `eval/intent_eval_merged/confusion_matrix.csv` 是否存在
+- 如果这两个 Qwen 对比产物缺失，脚本会在真正开始评估前直接报错
+
+## 7. vLLM 部署
 
 部署脚本：
 
@@ -391,7 +511,7 @@ python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
 - `scripts/test_vllm_openai.py` 和 `scripts/demo_skill_router.py` 默认传
   `chat_template_kwargs={"enable_thinking": false}`，避免服务侧输出 `<think>`
 
-## 7. 中文语音助手技能路由 Demo
+## 8. 中文语音助手技能路由 Demo
 
 demo 目标只验证这条最小链路：
 
