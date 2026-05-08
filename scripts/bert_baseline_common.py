@@ -257,7 +257,9 @@ def build_eval_arguments(output_dir: Path, per_device_eval_batch_size: int, devi
 def load_model_and_tokenizer(model_name_or_path: str, num_labels: int | None = None, id2label: Dict[int, str] | None = None):
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
+    resolved_model_name_or_path = resolve_local_bert_model_dir(model_name_or_path)
+
+    tokenizer = AutoTokenizer.from_pretrained(resolved_model_name_or_path)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token or tokenizer.unk_token
 
@@ -267,11 +269,24 @@ def load_model_and_tokenizer(model_name_or_path: str, num_labels: int | None = N
     if id2label is not None:
         model_kwargs["id2label"] = id2label
         model_kwargs["label2id"] = {label: idx for idx, label in id2label.items()}
-    model = AutoModelForSequenceClassification.from_pretrained(model_name_or_path, **model_kwargs)
+    model = AutoModelForSequenceClassification.from_pretrained(resolved_model_name_or_path, **model_kwargs)
 
     if getattr(model.config, "pad_token_id", None) is None and tokenizer.pad_token_id is not None:
         model.config.pad_token_id = tokenizer.pad_token_id
     return model, tokenizer
+
+
+def resolve_local_bert_model_dir(model_name_or_path: str) -> str:
+    path = Path(model_name_or_path)
+    if path.exists():
+        return str(path)
+
+    if path.name == "bert_baseline_best":
+        fallback = path.with_name("bert_baseline")
+        if fallback.exists():
+            return str(fallback)
+
+    return model_name_or_path
 
 
 def build_test_predictions(
@@ -300,6 +315,51 @@ def build_test_predictions(
             }
         )
     return predictions
+
+
+def build_prediction_export(
+    prediction_output: Any,
+    samples: Sequence[Sample],
+    id2label: Dict[int, str],
+) -> Tuple[List[Dict[str, Any]], "np.ndarray", "np.ndarray"]:
+    import numpy as np
+    import torch
+
+    logits = prediction_output.predictions[0] if isinstance(prediction_output.predictions, tuple) else prediction_output.predictions
+    logits = np.asarray(logits, dtype=np.float32)
+    probabilities = torch.softmax(torch.tensor(logits), dim=-1).numpy()
+    predicted_ids = probabilities.argmax(axis=-1)
+    confidences = probabilities.max(axis=-1)
+    sorted_ids = np.argsort(probabilities, axis=1)[:, ::-1]
+    top2_ids = sorted_ids[:, 1]
+    top2_confidences = probabilities[np.arange(len(probabilities)), top2_ids]
+
+    metadata: List[Dict[str, Any]] = []
+    for sample, predicted_id, confidence, top2_id, top2_confidence in zip(
+        samples,
+        predicted_ids,
+        confidences,
+        top2_ids,
+        top2_confidences,
+    ):
+        predicted_intent = id2label[int(predicted_id)]
+        top2_intent = id2label[int(top2_id)]
+        metadata.append(
+            {
+                "index": sample.index,
+                "user": sample.user,
+                "gold_intent": sample.gold_intent,
+                "predicted_intent": predicted_intent,
+                "confidence_raw": float(confidence),
+                "top1_label": predicted_intent,
+                "top2_label": top2_intent,
+                "top1_confidence_raw": float(confidence),
+                "top2_confidence_raw": float(top2_confidence),
+                "top2_margin_raw": float(confidence - top2_confidence),
+                "is_correct": predicted_intent == sample.gold_intent,
+            }
+        )
+    return metadata, logits, probabilities.astype(np.float32)
 
 
 def build_metrics(
@@ -444,6 +504,32 @@ def save_outputs(
     per_intent_df.to_csv(output_dir / "per_intent_metrics.csv", encoding="utf-8-sig")
     save_confusion_matrix_heatmap(confusion_df, output_dir / "confusion_matrix.png")
     save_bottom_f1_bar_chart(per_intent_df, output_dir / "per_intent_f1_bottom.png")
+
+
+def save_prediction_export(
+    output_dir: Path,
+    metadata: List[Dict[str, Any]],
+    logits: "np.ndarray",
+    probabilities: "np.ndarray",
+    split_name: str,
+    label_space: List[str],
+) -> None:
+    import numpy as np
+
+    ensure_dir(output_dir)
+    with (output_dir / "metadata.jsonl").open("w", encoding="utf-8") as f:
+        for row in metadata:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    np.save(output_dir / "logits.npy", logits)
+    np.save(output_dir / "probabilities.npy", probabilities)
+    summary = {
+        "split_name": split_name,
+        "num_samples": len(metadata),
+        "num_labels": len(label_space),
+        "label_space": label_space,
+    }
+    with (output_dir / "summary.json").open("w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
 
 
 def weighted_f1_from_metrics(metrics: Dict[str, Any]) -> float:

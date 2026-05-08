@@ -411,14 +411,12 @@ python scripts/train_bert_baseline.py \
 训练结束后，脚本还会额外生成两份和 best checkpoint 相关的产物：
 
 - `outputs/bert_baseline/best_model_info.json`
-- `outputs/bert_baseline_best/`
 
 其中：
 
 - `best_model_info.json` 会记录 `best_model_checkpoint`、`best_metric`
-- `outputs/bert_baseline_best/` 是从 best checkpoint 复制出来的独立目录
-- 如果你后续只想评估最佳模型，直接把
-  `--model-name-or-path` 指向 `outputs/bert_baseline_best` 即可
+- 如果你后续额外生成了 `outputs/bert_baseline_best/`，
+  可以再把评估或导出脚本的 `--model-name-or-path` 切到那个目录
 
 如果你只想做小样本 dry-run，可以使用：
 
@@ -473,6 +471,143 @@ python scripts/evaluate_bert_baseline.py \
 - 评估脚本启动时会先检查 `eval/intent_eval_merged/metrics.json`
   和 `eval/intent_eval_merged/confusion_matrix.csv` 是否存在
 - 如果这两个 Qwen 对比产物缺失，脚本会在真正开始评估前直接报错
+
+### BERT 校准与 Cascade 评估
+
+在完成 BERT baseline 训练后，项目还提供一条独立的：
+
+```text
+BERT logits 导出
+  -> validation temperature scaling
+  -> BERT -> Qwen cascade 评估
+  -> cascade demo router
+```
+
+对应脚本：
+
+- `scripts/export_bert_predictions.py`
+- `scripts/calibrate_bert_confidence.py`
+- `scripts/evaluate_bert_qwen_cascade.py`
+- `scripts/demo_skill_router_cascade.py`
+- `scripts/intent_taxonomy.py`
+- `scripts/skill_router_mapping.py`
+
+当前工作区里真实存在的 BERT 模型目录是：
+
+- `outputs/bert_baseline`
+
+先导出 BERT validation / test 的 logits 和 metadata：
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate lora-qwen35
+
+cd /root/autodl-tmp/lora_project
+export HF_ENDPOINT=https://hf-mirror.com
+export HF_HOME=/root/autodl-tmp/.cache/huggingface
+
+python scripts/export_bert_predictions.py \
+  --model-name-or-path outputs/bert_baseline \
+  --input-file data/processed/validation.jsonl \
+  --split-name validation \
+  --output-dir eval/bert_exports/validation
+
+python scripts/export_bert_predictions.py \
+  --model-name-or-path outputs/bert_baseline \
+  --input-file data/processed/test.jsonl \
+  --split-name test \
+  --output-dir eval/bert_exports/test
+```
+
+再用 validation logits 拟合温度：
+
+```bash
+python scripts/calibrate_bert_confidence.py \
+  --validation-metadata eval/bert_exports/validation/metadata.jsonl \
+  --validation-logits eval/bert_exports/validation/logits.npy \
+  --output-dir eval/bert_calibration
+```
+
+脚本会输出：
+
+- `temperature.json`
+- `reliability_before_after.csv`
+- `reliability_diagram_before_after.png`
+- `calibration_summary.json`
+
+注意：
+
+- 这里的校准口径固定是 `top-label confidence`
+- 温度参数只允许在 validation 上拟合
+- test 只做后处理，不参与拟合
+
+然后做 BERT -> Qwen cascade 评估：
+
+```bash
+python scripts/evaluate_bert_qwen_cascade.py \
+  --bert-validation-metadata eval/bert_exports/validation/metadata.jsonl \
+  --bert-validation-logits eval/bert_exports/validation/logits.npy \
+  --bert-test-metadata eval/bert_exports/test/metadata.jsonl \
+  --bert-test-logits eval/bert_exports/test/logits.npy \
+  --validation-ambiguity-set-file analysis/ambiguity_set_validation.jsonl \
+  --test-ambiguity-set-file analysis/ambiguity_set_test.jsonl \
+  --temperature-file eval/bert_calibration/temperature.json \
+  --baseline-threshold-file eval/cascade/bert_qwen_calibrated/recommended_threshold.json \
+  --output-dir eval/cascade/bert_qwen_clarification_priority_test
+```
+
+cascade 评估输出：
+
+- `risk_coverage.csv`
+- `per_domain_coverage.csv`
+- `validation_ambiguity_eval.csv`
+- `test_ambiguity_eval.csv`
+- `ambiguity_rule_breakdown.csv`
+- `recommended_threshold.json`
+- `cost_latency_quality.png`
+- `cascade_summary.md`
+
+说明：
+
+- Qwen validation/test 预测默认分别复用：
+  - `eval/intent_eval_validation/predictions.jsonl`
+  - `eval/intent_eval_merged/predictions.jsonl`
+- `analysis/ambiguity_set_validation.jsonl` 用于 validation 规则搜索
+- `analysis/ambiguity_set_test.jsonl` 只用于 test diagnostic / regression 展示，不是无偏 benchmark
+- `risk_coverage.csv` 同时输出两套口径：
+  - `all_sample_*_with_clarification_as_failure`
+  - `non_clarified_*`
+- `__NEED_CLARIFICATION__` 会单独统计，不和普通 intent 指标混淆
+- `per_domain_coverage.csv` 里的 domain 是 project-level grouped domains，不是数据集天然 domain
+- 这版 cascade 使用的是 `high-risk threshold + top2 margin + ambiguity pattern` 的规则系统，不再只依赖单一置信度阈值
+- 只有 `top1` 属于高风险 intent，或 `top1/top2` 共享同一 ambiguity group，才会进入更严格的歧义处理路径
+- ambiguity pattern 规则同样基于 `top1/top2` 的共享 ambiguity group，不采用“任一侧落组即触发”的更宽口径
+- `--baseline-threshold-file` 默认读取 `eval/cascade/bert_qwen_calibrated/recommended_threshold.json`，作为 validation 约束基线来源
+- `recommended_threshold.json` 会额外记录 `baseline_source_path`，便于追溯本次规则搜索使用的 baseline 产物
+- latency 目前是离线建模常数，只用于相对策略比较，不代表生产 SLA
+- `qwen_latency_ms` 默认取自 `eval/evalscope_perf/20260507_020347/intent-qwen3-4b/performance_summary.txt`
+  中 concurrency=1 的平均延迟
+
+最后可以跑 cascade 版 demo router：
+
+```bash
+python scripts/demo_skill_router_cascade.py \
+  --text "告诉我今天的安排" \
+  --bert-model-name-or-path outputs/bert_baseline \
+  --temperature-file eval/bert_calibration/temperature.json \
+  --t-base 0.50 \
+  --t-high 0.85 \
+  --m-high 0.20 \
+  --m-clarify 0.15 \
+  --m-pattern 0.20 \
+  --m-highrisk-pair 0.15
+```
+
+命中澄清策略时，返回：
+
+- `intent="__NEED_CLARIFICATION__"`
+- `route="ClarificationSkill"`
+- `mock_action="ask_user_to_clarify"`
 
 ## 7. vLLM 部署
 

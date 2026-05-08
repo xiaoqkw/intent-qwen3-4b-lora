@@ -1,108 +1,93 @@
-# 中文任务型语音助手意图识别与技能路由
+# 中文任务型 NLU 前置决策系统（Qwen3-LoRA + BERT Cascade）
 
-本项目面向中文任务型对话系统中的 NLU 前置模块：将用户口语化请求解析为标准化 intent，并作为后续业务技能路由的输入。
+![Qwen3-4B](https://img.shields.io/badge/base-Qwen3--4B-blue)
+![LLaMA-Factory](https://img.shields.io/badge/SFT-LLaMA--Factory-orange)
+![vLLM](https://img.shields.io/badge/serve-vLLM-green)
+![EvalScope](https://img.shields.io/badge/bench-EvalScope-purple)
 
-核心目标为稳定完成：
+> 在 `bert-base-chinese` 和 `Qwen3-4B + LoRA` 之上构建分层级联：
+>
+> - BERT 低成本大流量直出
+> - Qwen3-LoRA 兜底高歧义样本
+> - 规则层（confidence / top2 margin / ambiguity group / pattern）做路由和澄清
+>
+> 目标是在端到端质量稳定的前提下，降低平均推理成本、减少 GPU 调用、提升高歧义样本的处理质量。
 
-```text
-用户自然语言 -> {"intent": "..."} -> domain/skill router -> 业务模块
-```
+## 目录
 
-示例：
+- [核心结果](#核心结果)
+- [系统架构](#系统架构)
+- [单模型结果](#单模型结果)
+- [BERT 基线与校准](#bert-基线与校准)
+- [Cascade 策略](#cascade-策略)
+- [关键误差与数据治理](#关键误差与数据治理)
+- [服务化与压测](#服务化与压测)
+- [工程决策](#工程决策)
+- [Open Questions / 下一步](#open-questions--下一步)
+- [面试常见问题预答](#面试常见问题预答)
+- [仓库说明](#仓库说明)
 
-```text
-把客厅灯调暗一点
-```
+## 核心结果
 
-```json
-{
-  "intent": "iot_hue_lightdim",
-  "domain": "iot",
-  "route": "SmartHomeSkill"
-}
-```
+测试集规模 `2974`。Cascade 提供两个可切换的操作点，共享同一份 BERT / Qwen 预测，只是 threshold 和规则不同 —— 切换不需要重训。
 
-## 项目亮点
+| 指标 | 单模型 Qwen3-LoRA | Cascade-perf (v1) | Cascade-clarify (v2) |
+| --- | ---: | ---: | ---: |
+| Accuracy | `0.8722` | `0.8705` | `0.8658` |
+| Macro-F1 | `0.8291` | `0.8298` | `0.8286` |
+| 平均延迟（建模） | `434.0 ms` | `29.1 ms` | `81.0 ms` |
+| Qwen 调用率 | `100%` | `4.67%` | `15.74%` |
+| BERT 直出率 | `—` | `94.38%` | `82.28%` |
+| 澄清触发率 | `—` | `0.94%` | `1.98%` |
+| 歧义集 policy 成功率 | `—` | `0.00` | `0.27` |
 
-- 基于 `Qwen3-4B + LoRA` 完成 60 类中文任务型意图识别指令微调，输出严格 JSON intent。
-- 构建独立离线评测脚本，覆盖 exact match accuracy、macro-F1、weighted-F1、逐类指标、混淆矩阵和 bad case 明细。
-- 增加 `bert-base-chinese` sequence classification 基线，在同一测试集上与 Qwen3-LoRA 做公平对比。
-- 对验证集进行完整错误归因，定位 `general_quirky`、`qa_factoid`、`calendar_query`、`news_query` 等边界模糊类。
-- 做了定向数据治理消融实验，发现局部边界类可改善，但整体 macro-F1 小幅下降，进一步验证瓶颈主要来自标签体系一致性和长尾分布，而非单纯训练参数。
-- 完成 merge/export、vLLM OpenAI-compatible 服务验证和 EvalScope 并发压测，可作为任务型对话系统的轻量技能路由 demo。
+- **v1 适合高 QPS、对澄清容忍度低的生产场景**：macro-F1 几乎不掉，平均时延从 `434ms` 压到 `29.1ms`
+- **v2 适合交互式场景**：在提高澄清覆盖率的同时，把 test ambiguity set 的策略成功率从 `0` 推到 `27.27%`
 
-## 任务定义
+![Cost-latency-quality tradeoff](eval/cascade/bert_qwen_calibrated/cost_latency_quality.png)
 
-数据来源为 `SetFit/amazon_massive_intent_zh-CN`，任务属于中文语音助手场景下的单轮意图识别。标签空间覆盖 60 类 intent，包括：
-
-```text
-alarm / calendar / datetime / email / general / iot / lists
-music / news / play / qa / recommendation / social / takeaway
-transport / weather
-```
-
-训练数据统一转换为 OpenAI `messages` 格式：
-
-```json
-{
-  "messages": [
-    {
-      "role": "system",
-      "content": "你是中文语音助手的意图识别模型。请根据用户输入判断唯一最合适的意图类别。只输出 JSON，格式为 {\"intent\": \"...\"}，不要输出额外解释。"
-    },
-    {
-      "role": "user",
-      "content": "请识别这句话的意图类别：\n星期五早上九点叫醒我"
-    },
-    {
-      "role": "assistant",
-      "content": "{\"intent\": \"alarm_set\"}"
-    }
-  ]
-}
-```
-
-## 技术路线
+## 系统架构
 
 ```text
-数据转换
-  -> LLaMA-Factory SFT/LoRA 微调
-  -> 独立验证集评测与模型选择
-  -> BERT 分类基线对比
-  -> bad case 归因与数据治理实验
-  -> 测试集最终评估
-  -> merge/export
-  -> vLLM 服务化、压测与技能路由 demo
+request
+  │
+  ▼
+┌─────────────┐
+│ BERT (~5ms) │
+└─────────────┘
+  │
+  │ softmax + top2 margin + ambiguity rules
+  ├─────────────── max_prob / margin sufficient ───────────────► direct return
+  │
+  └─────────────── need fallback / clarification ──────────────┐
+                                                               ▼
+                                                        ┌──────────────┐
+                                                        │ Qwen3-LoRA   │
+                                                        │ (~434ms)     │
+                                                        └──────────────┘
+                                                               │
+                                                               ▼
+                                                route / clarify / fallback
 ```
 
-关键训练配置：
+当前在线链路的核心不再只是"分类器输出 intent"，而是把模型提升为一个**决策器**：
 
-| 项目 | 配置 |
-| --- | --- |
-| Base model | `Qwen/Qwen3-4B` |
-| 微调方式 | LoRA SFT |
-| Template | `qwen3_nothink` |
-| 输出格式 | JSON intent |
-| LoRA rank / alpha / dropout | `16 / 32 / 0.05` |
-| Learning rate | `5e-5` |
-| Epochs | `2` |
-| Cutoff length | `512` |
-| Best model metric | `eval_loss` |
+- 普通样本走 BERT 低成本直出
+- 高风险样本按规则回退 Qwen
+- 强歧义样本进入澄清
 
-配置文件：
+## 单模型结果
 
-- `configs/train_lora_qwen3_4b.yaml`
-- `configs/export_merge_qwen3_4b.yaml`
+### Qwen3-LoRA
 
-## 最终测试集结果
+数据来自 `SetFit/amazon_massive_intent_zh-CN`，标签空间共 60 类。训练方式：
 
-最终部署版本选择依据为验证集表现更好的基线 LoRA 模型；数据治理重训版本作为消融实验保留，不参与最终部署选择。
+- Base model: `Qwen/Qwen3-4B`
+- LoRA SFT
+- Template: `qwen3_nothink`
+- 输出格式：严格 JSON `{"intent": "..."}`
 
-测试集评测目录：
-
-- `eval/intent_eval_merged`
-
-测试集规模：`2974`
+最终部署版本测试集结果位于 `eval/intent_eval_merged`：
 
 | Metric | Score |
 | --- | ---: |
@@ -110,343 +95,222 @@ transport / weather
 | Macro-F1 | `0.8291` |
 | Weighted-F1 | `0.8723` |
 
-结论：
+高频意图整体稳定，主要瓶颈在长尾类和边界模糊类，不是输出协议失败。
 
-- `accuracy` 与 `weighted-F1` 接近，说明高频意图整体稳定。
-- `macro-F1` 明显低于 `weighted-F1`，说明长尾类和边界模糊类仍是主要瓶颈。
-- `__PARSE_ERROR__ = 0`，`__UNKNOWN_LABEL__ = 3`，说明主要问题来自真实分类边界，而不是输出协议失败。
+### BERT 公平基线
 
-## BERT 基线对比
+为了避免只报告生成式大模型结果，补了 `bert-base-chinese` sequence classification 基线，使用相同的：
 
-为避免只报告生成式大模型结果，本项目增加了 `bert-base-chinese` 分类基线。BERT baseline 使用相同的 train / validation / test 划分和 60 类标签空间，训练时以验证集 `macro_f1` 选择 best checkpoint，测试集评测产物位于：
+- train / validation / test 划分
+- 60 类标签空间
+- validation `macro_f1` 选 best checkpoint
 
-- `eval/bert_baseline`
+测试集结果位于 `eval/bert_baseline`：
 
-测试集对比：
+| Model | Accuracy | Macro-F1 | Weighted-F1 |
+| --- | ---: | ---: | ---: |
+| `bert-base-chinese` | `0.8638` | `0.7917` | `0.8625` |
+| `Qwen3-4B + LoRA` | `0.8722` | `0.8291` | `0.8723` |
 
-| Model | Accuracy | Macro-F1 | Weighted-F1 | Samples |
-| --- | ---: | ---: | ---: | ---: |
-| `bert-base-chinese` baseline | `0.8638` | `0.7917` | `0.8625` | `2974` |
-| `Qwen3-4B + LoRA` | `0.8722` | `0.8291` | `0.8723` | `2974` |
-| Delta | `+0.0084` | `+0.0375` | `+0.0098` | `0` |
+- Qwen3-LoRA 主要收益在 `macro-F1`，而不是只提升高频 accuracy
+- BERT 作为低成本分类器已经足够强 —— 这正是后续 cascade 可行的前提
 
-结论：
+## BERT 基线与校准
 
-- Qwen3-LoRA 在 `macro-F1` 上高出 `3.75` 个百分点，说明收益主要体现在类别均衡性和长尾表现，而不是只提升高频类 accuracy。
-- BERT 在部分边界类上仍更强，例如 `qa_factoid`、`recommendation_locations`、`takeaway_order`，说明瓶颈并非单纯模型容量问题。
-- 更合理的解释是：生成式大模型微调提高了整体长尾均衡性，但最终上限仍受 intent ontology、一致标注口径和相邻意图边界影响。
+校准的目的不是"提升分数"，而是让 **cascade threshold 有可信依据** —— 否则用未校准的 softmax 选 threshold 等于拍脑袋。
 
-## 测试集错误概览
+相关脚本和产物：
 
-低 F1 intent 中，真正影响项目结论的不是 support 极小的类别，而是样本量较高且业务边界模糊的类别。
+- `scripts/export_bert_predictions.py`
+- `scripts/calibrate_bert_confidence.py`
+- `eval/bert_calibration/`
 
-| Intent | F1 | Support | 说明 |
-| --- | ---: | ---: | --- |
-| `general_quirky` | `0.6149` | `169` | 兜底类过宽，容易和知识、新闻、日程类互相吸附 |
-| `calendar_query` | `0.7829` | `126` | 与日程创建、时间查询、列表查询边界重叠 |
-| `recommendation_movies` | `0.7391` | `20` | 与活动推荐、播放类存在语义交叉 |
-| `recommendation_locations` | `0.7576` | `31` | 与交通、外卖、地点查询重叠 |
-| `takeaway_order` | `0.7660` | `22` | 下单动作和可下单性查询边界不稳定 |
+![Reliability before/after](eval/bert_calibration/reliability_diagram_before_after.png)
 
-高频混淆对：
+Temperature Scaling 结果：
 
-| Confusion Pair | Count | 归因 |
-| --- | ---: | --- |
-| `general_quirky -> qa_factoid` | `18` | 兜底闲聊与事实问答边界过宽 |
-| `calendar_set -> calendar_query` | `13` | 日程查询与日程创建动作接近 |
-| `play_radio -> play_music` | `12` | 广播和音乐播放属于相邻媒体子类 |
-| `general_quirky -> calendar_query` | `8` | 宽标签覆盖具体任务表达 |
-| `calendar_query -> calendar_set` | `8` | 查询/创建边界不稳定 |
-| `news_query -> general_quirky` | `7` | 新闻查询与开放闲聊交叉 |
-| `general_quirky -> news_query` | `7` | 模型倾向选择更具体任务类 |
-| `qa_factoid -> general_quirky` | `6` | 知识问答与兜底类互相吸附 |
-| `email_sendemail -> email_addcontact` | `6` | 邮件动作和联系人操作边界接近 |
-| `music_likeness -> play_music` | `5` | 音乐偏好和播放动作混淆 |
-
-错误原因启发式归因：
-
-| Cause | Count | Ratio |
+| 指标 | 校准前 | 校准后（T=0.9774）|
 | --- | ---: | ---: |
-| `label_too_broad_or_ontology_overlap` | `103` | `27.1%` |
-| `media_subtype_overlap` | `31` | `8.2%` |
-| `schedule_vs_time_vs_domain_query_overlap` | `31` | `8.2%` |
-| `transport_vs_location_overlap` | `14` | `3.7%` |
-| `knowledge_subtype_overlap` | `7` | `1.8%` |
-| `order_vs_query_overlap` | `5` | `1.3%` |
-| `out_of_label_space_or_label_mismatch` | `3` | `0.8%` |
-| `other_class_confusion` | `186` | `48.9%` |
+| ECE | `0.0195` | `0.0219` |
+| Brier | `0.0818` | `0.0822` |
 
-代表性 bad case：
+**结论是一个有价值的阴性结果**：最优温度接近 `1`，ECE 微增而非下降，说明 BERT baseline 的 top-label confidence 已经接近良好校准。这意味着 cascade 可以直接用 raw softmax 作为 threshold 依据，不需要在线链路上再插一层校准 —— 架构得以简化。
 
-| Gold -> Pred | Utterance | 说明 |
-| --- | --- | --- |
-| `general_quirky -> calendar_query` | 我朋友的生日是什么时候 | 宽标签与具体时间/事实查询冲突 |
-| `general_quirky -> news_query` | 这个月有几个台风 | 官方宽标签口径与模型具体任务偏好冲突 |
-| `calendar_query -> datetime_query` | 今天是周五吗 | 日程查询和纯时间查询边界不稳 |
-| `calendar_query -> lists_query` | 给我待办事项清单 | 安排/任务查看和列表查询重叠 |
-| `qa_factoid -> news_query` | 谁赢得了今年的总统选举 | 静态事实问答和动态新闻查询重叠 |
-| `play_radio -> play_music` | 收听经典热门歌曲 | 广播和音乐播放是稳定混淆组 |
-| `takeaway_order -> takeaway_query` | 我能从萨莉亚意式餐厅点外卖吗 | 下单和可下单性查询边界不清 |
+## Cascade 策略
 
-## 数据治理实验
+### v1：性能优先
 
-验证集 bad case 分析后，对训练集做了定向清洗和补样，覆盖：
+第一版目标很直接：
 
-- `general_quirky` 兜底类过宽
-- `calendar_query` 与 `recommendation_events` 的边界
-- `qa_factoid / qa_definition / news_query` 的知识类边界
-- `takeaway_order / takeaway_query` 的下单与查询边界
-- 媒体播放、菜谱、播客等其他噪声样本
+- 在端到端 macro-F1 基本不掉的前提下
+- 尽量提升 BERT 直出率
+- 尽量减少 Qwen 调用
 
-相关分析和 manifest：
-
-- `analysis/`
-- `data/processed/backups/`
-- `scripts/cleanup_*.py`
-
-对比结果：
-
-| Version | Validation Accuracy | Validation Macro-F1 | 结论 |
-| --- | ---: | ---: | --- |
-| Baseline LoRA | `0.8706` | `0.8422` | 作为最终部署模型 |
-| Data-governance retrain | `0.8682` | `0.8323` | 局部类别改善，但整体 macro-F1 小幅下降 |
-
-实验结论：
-
-```text
-只清洗训练集并不必然提升验证/测试指标。
-当 train 与 validation/test 的标签边界不完全一致时，
-更干净的新训练边界反而可能造成分布偏移。
-```
-
-因此，本项目的主要瓶颈是 intent ontology 的一致性、长尾样本和相邻意图的业务边界。
-
-## 服务化压测
-
-使用 vLLM 部署 merge 后模型，并通过 EvalScope 对 OpenAI-compatible `/v1/chat/completions` 接口进行并发压测。
-
-压测产物：
-
-- `scripts/run_evalscope_perf.sh`
-- `benchmarks/evalscope/utterances.txt`
-- `benchmarks/evalscope/query_template.json`
-- `eval/evalscope_perf/20260507_020347/intent-qwen3-4b/performance_summary.txt`
-
-压测设置：
-
-- API: OpenAI-compatible chat completions
-- Model: `intent-qwen3-4b`
-- Hardware: single `NVIDIA GeForce RTX 5090` GPU, `32GB` VRAM
-- Driver / CUDA: `580.76.05` / `13.0`
-- Dataset: line-by-line utterance benchmark
-- Max tokens: `64`
-- Temperature: `0`
-- Concurrency: `1 / 4 / 8 / 16 / 32`
+产物目录：`eval/cascade/bert_qwen_calibrated/`
 
 核心结果：
 
-| Concurrency | Requests | RPS | Avg Latency | P99 Latency | Avg TTFT | Gen. toks/s | Success |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 10 | `2.30` | `0.434s` | `0.472s` | `0.062s` | `135.71` | `100%` |
-| 4 | 40 | `7.99` | `0.484s` | `0.624s` | `0.080s` | `470.20` | `100%` |
-| 8 | 80 | `13.89` | `0.550s` | `0.682s` | `0.108s` | `817.24` | `100%` |
-| 16 | 160 | `26.65` | `0.586s` | `0.796s` | `0.138s` | `1570.63` | `100%` |
-| 32 | 320 | `47.26` | `0.647s` | `0.987s` | `0.195s` | `2732.53` | `100%` |
+- `BERT direct rate = 94.38%`
+- `Qwen fallback rate = 4.67%`
+- `Clarification rate = 0.94%`
+- `all-sample macro-F1 = 0.8298`
+- `avg latency = 29.1 ms`
 
-结论：在并发 32 下服务吞吐达到 `47.26 req/s`，平均延迟 `0.647s`，成功率 `100%`；压测报告显示当前配置尚未达到明显瓶颈，可进一步测试更高并发或结合业务延迟约束设置限流策略。
+**这一版最大的价值是证明了：系统收益主要来自低成本分流，而不只是模型替换。**
 
-## 应用 Demo
+#### BERT 直出的 domain 画像
 
-项目完成了轻量技能路由 demo，用于说明模型在任务型对话系统中的落点：
+| Domain | 样本量 | BERT 直出率 | Qwen 回退率 | 澄清率 |
+| --- | ---: | ---: | ---: | ---: |
+| `alarm` | 96 | `100.0%` | `0.0%` | `0.0%` |
+| `weather` | 156 | `98.1%` | `1.9%` | `0.0%` |
+| `calendar` | 647 | `98.5%` | `0.9%` | `0.6%` |
+| `takeaway` | 57 | `96.5%` | `1.8%` | `1.8%` |
+| `transport` | 124 | `96.8%` | `2.4%` | `0.8%` |
+| `iot` | 220 | `96.8%` | `3.2%` | `0.0%` |
+| `qa` | 1144 | `96.4%` | `2.1%` | `1.5%` |
+| `media` | 530 | `93.6%` | `5.5%` | `0.9%` |
 
-```text
-utterance
-  -> intent model
-  -> JSON parser / label whitelist
-  -> domain mapping
-  -> skill route
-  -> mock handler
-```
+结论：
 
-示例输出：
+- `alarm / weather / calendar / iot / transport` 这类结构化 slot-filling 类 intent，BERT 就能稳定覆盖 96%+ 流量
+- `media / qa` 这类语义边界模糊的类，Qwen 回退率明显高，是 LLM 的增量价值区
+- 这张表直接指导线上策略：**哪些流量永远不需要路由到 LLM**
 
-```json
-{
-  "utterance": "帮我订明天早上的闹钟",
-  "intent": "alarm_set",
-  "domain": "alarm",
-  "route": "AlarmSkill",
-  "mock_action": "create_alarm"
-}
-```
+完整 per-domain 数据见 `eval/cascade/bert_qwen_calibrated/per_domain_coverage.csv`。
 
-服务化验证使用 merge 后模型和 vLLM OpenAI-compatible API：
+### v2：澄清优先
+
+第二版在 v1 之上引入：
+
+- ambiguity groups
+- top2 margin
+- pattern-based clarification
+- BERT/Qwen disagreement clarification
+
+核心脚本：
+
+- `scripts/intent_taxonomy.py`
+- `scripts/ambiguity_rules.py`
+- `scripts/evaluate_bert_qwen_cascade.py`
+- `scripts/demo_skill_router_cascade.py`
+
+产物目录：`eval/cascade/bert_qwen_clarification_priority_test/`
+
+当前推荐规则（参数含义见 `scripts/ambiguity_rules.py`）：
+
+| 参数 | 值 | 含义 |
+| --- | ---: | --- |
+| `t_base` | `0.50` | BERT 最小置信度，低于此值回退 Qwen |
+| `t_high` | `0.90` | 高置信度阈值，超过则直接直出 |
+| `m_high` | `0.15` | 高置信区间的 top1-top2 margin 约束 |
+| `m_clarify` | `0.10` | 触发澄清的 margin 阈值 |
+| `m_pattern` | `0.15` | 命中预定义模式时的 margin 约束 |
+| `m_highrisk_pair` | `0.10` | 命中高危混淆对时的 margin 约束 |
+
+对应结果：
+
+- validation ambiguity set policy success rate：`0.2727`
+- test ambiguity set policy success rate：`0.2727`
+- test all-sample macro-F1：`0.8286`
+- test non-clarified accuracy：`0.8834`
+- BERT direct rate：`0.8228`
+- clarification rate：`0.0198`
+- modeled avg latency：`81.0 ms`
+
+v2 规则让澄清机制从"几乎不生效"推进到"对部分高歧义样本真实生效"，代价是平均时延升高、BERT 直出率下降、全量指标略低于 v1。这是一组典型的系统权衡，而不是单点分数优化。
+
+## 关键误差与数据治理
+
+从测试集错误分析看，项目的主瓶颈不在"模型能不能输出合法 JSON"，而在真实语义边界本身：
+
+- `general_quirky` 宽兜底类会吸附 `qa_factoid / news_query / calendar_query`
+- `calendar_query` 与 `calendar_set / lists_query / datetime_query` 存在结构性重叠
+- `takeaway_order / takeaway_query` 的动作性和可执行性不稳
+- `play_radio / play_music` 等媒体子类属于稳定混淆组
+
+项目围绕这些问题做过受控数据治理实验，结果并没有带来整体提升：
+
+| Version | Validation Accuracy | Validation Macro-F1 |
+| --- | ---: | ---: |
+| Baseline LoRA | `0.8706` | `0.8422` |
+| Data-governance retrain | `0.8682` | `0.8323` |
+
+这说明瓶颈更多来自 intent ontology 一致性、相邻意图边界定义、长尾类分布，而不是继续机械清洗训练集。
+
+## 服务化与压测
+
+项目最终把离线模型落成了可展示的在线链路，用 vLLM 做 OpenAI-compatible 服务验证。
+
+相关脚本：
 
 - `scripts/run_vllm_server.sh`
 - `scripts/test_vllm_openai.py`
 - `scripts/demo_skill_router.py`
+- `scripts/demo_skill_router_cascade.py`
 
-说明：仓库不上传 LoRA adapter、merged model 或 checkpoint。需要先按 `configs/export_merge_qwen3_4b.yaml` 在本地导出 merge 后模型，再启动 vLLM 服务运行 demo。
+基于 EvalScope 做了并发压测。单卡 `RTX 5090 32GB` 下，并发 `32` 时：
 
-## 项目结构
+- `47.26 req/s`
+- 平均延迟 `0.647s`
+- 成功率 `100%`
 
-```text
-lora_project/
-├─ benchmarks/
-│  └─ evalscope/              # EvalScope 压测输入和请求模板
-├─ configs/                  # 训练与导出配置
-├─ data/
-│  ├─ dataset_info.json       # LLaMA-Factory 数据集注册
-│  └─ processed/              # train / validation / test / label_space
-├─ scripts/
-│  ├─ prepare_dataset.py      # 数据转换
-│  ├─ evaluate_intent.py      # 离线评测
-│  ├─ bert_baseline_common.py # BERT 基线公共工具
-│  ├─ train_bert_baseline.py  # BERT 基线训练
-│  ├─ evaluate_bert_baseline.py # BERT 基线评测与对比
-│  ├─ cleanup_*.py            # 数据治理实验脚本
-│  ├─ export_merged_model.sh  # LoRA merge/export
-│  ├─ run_vllm_server.sh      # vLLM 服务启动
-│  ├─ run_vllm_server.py      # vLLM 兼容启动入口
-│  ├─ run_evalscope_perf.sh   # EvalScope 并发压测
-│  ├─ test_vllm_openai.py     # OpenAI-compatible 接口测试
-│  └─ demo_skill_router.py    # 技能路由 demo
-├─ eval/
-│  ├─ intent_eval_merged/     # 最终测试集评测结果
-│  ├─ bert_baseline/          # BERT 基线评测与对比结果
-│  └─ evalscope_perf/         # 服务化压测摘要结果
-├─ analysis/                  # 验证集争议样本和 bad case 分析
-├─ outputs/                   # 训练/导出产物
-├─ environment.yml
-├─ environment_vllm.yml
-├─ sitecustomize.py           # vLLM tokenizer 兼容补丁
-├─ README_OPERATIONS.md       # 完整操作手册
-└─ README_QUICKSTART.md       # 操作手册备份
-```
+并发 `1 / 4 / 8 / 16 / 32` 完整数据见 `eval/evalscope_perf/20260507_020347/intent-qwen3-4b/performance_summary.txt`。
 
-## Quick Start
+## 工程决策
 
-完整环境和操作细节见 `README_OPERATIONS.md`。下面只保留主流程命令。
+- **为什么做 cascade，而不是让每条请求都走 Qwen？**
+  BERT baseline 已经足够强，而 Qwen 单点平均时延约 `434ms`。对大部分高置信度样本强行走 LLM 是资源浪费。v1 cascade 把平均时延降到 `29.1ms`，证明"减少调用频次"比"继续优化单次推理"更重要。
 
-注意：展示仓库只保留源码、配置、数据、评测摘要和分析产物；模型权重、checkpoint、merged model、完整预测明细和日志不会上传。下面涉及 `outputs/qwen3_4b_lora_server_merged` 的命令，需要先在本地完成训练和导出。
+- **为什么校准链路可以阶段性收尾？**
+  validation 上最优温度接近 `1`，ECE 校准前后几乎持平，说明当前瓶颈不在 softmax 温度，而在歧义边界策略。这是一个说明"不要继续在这里花时间"的阴性结果。
 
-准备数据：
+- **为什么不继续深挖 `general_quirky` 清洗？**
+  数据治理实验表明，继续清洗训练集不一定带来更好 validation/test 指标。剩余问题更像 taxonomy 和标注口径问题，而不是简单噪声问题。
 
-```bash
-python scripts/prepare_dataset.py
-```
+- **为什么需要 ambiguity set，而不是只看 test accuracy？**
+  cascade / clarification 的收益不一定体现在全量 accuracy 上。真正有价值的是：系统能不能在高歧义样本上做出更合理的动作。
 
-训练 LoRA：
+- **为什么不做 INT4 量化？**
+  vLLM 压测并发 `32` 已达 `47 RPS` / P99 `<1s`，瓶颈不在单次推理速度，而在调用频次。cascade 把调用频次降到 `5%`，优先级高于量化。
 
-```bash
-conda activate lora-qwen35
-cd /root/autodl-tmp/lora_project
+## Open Questions / 下一步
 
-export USE_MODELSCOPE_HUB=1
-export MODELSCOPE_CACHE=/root/autodl-tmp/.cache/modelscope
-export HF_HOME=/root/autodl-tmp/.cache/huggingface
-export CUDA_VISIBLE_DEVICES=0
-export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-export PYTHONPATH=/root/autodl-tmp/LLaMA-Factory/src:${PYTHONPATH}
+- **澄清规则 → 学习式 abstention**：待 ambiguity 标注规模达到 ~500 条后切换为 learned abstention
+- **Intent taxonomy 收敛**：`general_quirky` 和 `qa_factoid` 的边界需要跨标注员一致性评估
+- **在线信号闭环**：生产回传的 `clarify → 用户选择` 数据，反哺 hard-case pool
+- **Qwen-side calibration**：目前只对 BERT 做了校准，Qwen 参与 v2 规则判断但未独立校准
+- **BERT 延迟实测**：当前 5ms 是离线建模常数，线上需要实测后更新 cascade latency 计算
 
-llamafactory-cli train configs/train_lora_qwen3_4b.yaml
-```
+## 面试常见问题预答
 
-导出 merge 后模型：
+**Q: 为什么不是直接用更大模型？**
+A: 在当前数据分布上，BERT 已经能高置信度覆盖 94%+ 样本，系统收益主要来自"低成本分流"，不是继续扩大单模型。
 
-```bash
-bash scripts/export_merged_model.sh
-```
+**Q: `τ=0.5` / cascade 规则怎么选的？**
+A: v1 从 risk-coverage 曲线选"质量基本不掉时 BERT 直出率最高"的点；v2 改成 validation ambiguity set policy success rate 优先，再加 macro-F1、clarification rate、bert_direct_rate 约束。
 
-评测 merge 后模型：
+**Q: 澄清策略为什么先做规则版？**
+A: ambiguity set 规模很小，直接训 clarifier 很容易过拟合。当前阶段先用 top2 margin + ambiguity group + disagreement rule 把问题显性化，再决定是否需要 learned abstention。
 
-```bash
-python scripts/evaluate_intent.py \
-  --model-name-or-path outputs/qwen3_4b_lora_server_merged \
-  --test-file data/processed/test.jsonl \
-  --label-space-file data/processed/label_space.json \
-  --output-dir eval/intent_eval_merged
-```
+**Q: 为什么不做 DPO / RLHF？**
+A: 当前任务本质上仍是 60 类单标签分类，监督信号充足。系统瓶颈在策略和边界，而不是偏好对齐。
 
-训练并评测 BERT baseline：
+**Q: 如果 BERT 置信度高但和 Qwen 不一致怎么办？**
+A: v2 规则会优先触发澄清。BERT 高置信 + 与 Qwen 分歧的样本，大概率处于相邻 intent 边界上，直接返回任一预测都是赌，交给用户澄清更安全。
 
-```bash
-python scripts/train_bert_baseline.py
-python scripts/evaluate_bert_baseline.py \
-  --model-name-or-path outputs/bert_baseline_best \
-  --output-dir eval/bert_baseline
-```
+**Q: 60 类 intent 怎么映射到业务 domain？**
+A: 见 `scripts/skill_router_mapping.py`。映射是静态规则表，按 intent 前缀（`alarm_* / calendar_* / iot_*`）聚合到业务 domain，per-domain coverage 表里的 8 个 domain 就是这样得到的。
 
-启动 vLLM 服务并测试：
+## 仓库说明
 
-```bash
-bash scripts/run_vllm_server.sh outputs/qwen3_4b_lora_server_merged intent-qwen3-4b
-```
+当前仓库主要保留：
 
-说明：
+- 数据处理与训练配置
+- Qwen / BERT / cascade 核心脚本
+- 评测摘要、错误分析和策略分析产物
+- 在线 demo 与服务化脚本
 
-- 当前启动脚本会通过 `run_vllm_server.py` 和 `sitecustomize.py` 注入 tokenizer
-  兼容补丁，避免 `Qwen2Tokenizer has no attribute all_special_tokens_extended`
-- `test_vllm_openai.py` 和 `demo_skill_router.py` 默认传
-  `chat_template_kwargs={"enable_thinking": false}`，避免服务侧输出 `<think>`
+模型权重、checkpoint、merged model 和完整日志不随仓库公开。
 
-```bash
-python scripts/test_vllm_openai.py --text "星期五早上九点叫醒我"
-```
-
-预期输出：
-
-```json
-{"intent": "alarm_set"}
-```
-
-运行技能路由 demo：
-
-```bash
-python scripts/demo_skill_router.py --text "把客厅灯调暗一点"
-```
-
-预期输出类似：
-
-```json
-{
-  "utterance": "把客厅灯调暗一点",
-  "intent": "iot_hue_lightdim",
-  "domain": "iot",
-  "route": "SmartHomeSkill",
-  "mock_action": "adjust_light_brightness_down"
-}
-```
-
-运行 EvalScope 压测：
-
-```bash
-pip install "evalscope[perf]" -U
-bash scripts/run_evalscope_perf.sh
-```
-
-默认读取：
-
-```text
-benchmarks/evalscope/utterances.txt
-benchmarks/evalscope/query_template.json
-```
-
-## 项目结论
-
-对于任务型对话 NLU，模型微调只是闭环的一部分。BERT baseline 证明 Qwen3-LoRA 相比传统 encoder 分类模型有明确的整体 macro-F1 收益，但最终效果仍更多受标签体系设计、相邻意图边界、长尾分布和评测规范影响。
-
-在本项目中，最终错误主要来自真实语义边界：
-
-- `general_quirky` 兜底类过宽；
-- `calendar_query` 与日程创建、时间查询、列表查询重叠；
-- `qa_* / news_query / recommendation_*` 存在动态信息和静态知识边界；
-- `play_radio / play_music` 等媒体子类边界接近；
-- `takeaway_order / takeaway_query` 需要更明确的动作定义。
-
-后续优化方向为：
-
-- 统一 train / validation / test 的标注规范；
-- 将 60 类 intent 改成 `domain -> intent` 两阶段分类；
-- 对低可执行性和强歧义输入增加拒识或澄清机制；
-- 对长尾类做有边界约束的 targeted augmentation。
+如果需要完整复现训练、评测、校准、cascade 和服务化流程，请看 [README_OPERATIONS.md](README_OPERATIONS.md)。

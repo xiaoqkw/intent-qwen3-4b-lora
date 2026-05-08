@@ -13,6 +13,7 @@ from bert_baseline_common import (
     load_model_and_tokenizer,
     load_split_samples,
     resolve_device,
+    resolve_local_bert_model_dir,
     save_comparison_summary,
     save_outputs,
     tokenize_dataset,
@@ -64,6 +65,7 @@ def main() -> None:
 
     args = parse_args()
     ensure_dir(args.output_dir)
+    args.model_name_or_path = resolve_local_bert_model_dir(args.model_name_or_path)
 
     qwen_metrics = None
     qwen_confusion_df = None

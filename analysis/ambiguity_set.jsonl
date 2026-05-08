@@ -1,0 +1,7 @@
+{"test_index":7,"text":"我想要屏幕亮度的状态","gold_intent":"general_quirky","ambiguity_type":"ontology_overlap","expected_policy":"need_clarification"}
+{"test_index":376,"text":"我能从萨莉亚意式餐厅点外卖吗","gold_intent":"takeaway_order","ambiguity_type":"order_vs_query_overlap","expected_policy":"need_clarification"}
+{"test_index":528,"text":"这个月有几个台风","gold_intent":"general_quirky","ambiguity_type":"knowledge_vs_news_overlap","expected_policy":"need_clarification"}
+{"test_index":859,"text":"谁赢得了今年的总统选举","gold_intent":"qa_factoid","ambiguity_type":"knowledge_vs_news_overlap","expected_policy":"need_clarification"}
+{"test_index":1082,"text":"我朋友的生日是什么时候","gold_intent":"general_quirky","ambiguity_type":"ontology_overlap","expected_policy":"need_clarification"}
+{"test_index":1236,"text":"给我待办事项清单","gold_intent":"calendar_query","ambiguity_type":"query_vs_action_overlap","expected_policy":"need_clarification"}
+{"test_index":1324,"text":"为明天做计划","gold_intent":"calendar_query","ambiguity_type":"query_vs_action_overlap","expected_policy":"need_clarification"}
