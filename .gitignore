@@ -94,6 +94,9 @@ eval/*
 !eval/bert_exports/test/summary.json
 !eval/bert_exports/validation/
 !eval/bert_exports/validation/summary.json
+eval/bert_exports/**/logits.npy
+eval/bert_exports/**/probabilities.npy
+eval/bert_exports/**/metadata.jsonl
 
 !eval/cascade/
 !eval/cascade/bert_qwen_calibrated/
