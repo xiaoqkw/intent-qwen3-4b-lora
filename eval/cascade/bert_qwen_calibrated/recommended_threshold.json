@@ -1,0 +1,17 @@
+{
+  "recommended_threshold": 0.5,
+  "selection_constraint_delta": 0.005,
+  "qwen_validation_macro_f1": 0.8421743364380107,
+  "validation_row": {
+    "threshold": 0.5,
+    "bert_direct_rate": 0.94146581406788,
+    "qwen_fallback_rate": 0.04672897196261682,
+    "clarification_rate": 0.011805213969503197,
+    "all_sample_accuracy_with_clarification_as_failure": 0.8716182980816527,
+    "all_sample_macro_f1_with_clarification_as_failure": 0.8427846708152482,
+    "non_clarified_accuracy": 0.8820308611249378,
+    "non_clarified_macro_f1": 0.8465088847843835,
+    "avg_latency_ms": 30.111165764879487,
+    "modeled_p99_latency_ms": 434.0
+  }
+}

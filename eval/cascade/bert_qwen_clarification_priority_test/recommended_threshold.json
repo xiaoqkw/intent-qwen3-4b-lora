@@ -1,0 +1,32 @@
+{
+  "t_base": 0.5,
+  "t_high": 0.9,
+  "m_high": 0.15,
+  "m_clarify": 0.1,
+  "m_pattern": 0.15,
+  "m_highrisk_pair": 0.1,
+  "baseline_validation_macro_f1_with_clarification_as_failure": 0.8427846708152482,
+  "baseline_source_path": "/root/autodl-tmp/lora_project/eval/cascade/bert_qwen_calibrated/recommended_threshold.json",
+  "validation_policy_success_rate": 0.2727272727272727,
+  "max_clarification_rate": 0.08,
+  "min_bert_direct_rate": 0.75,
+  "max_macro_f1_drop": 0.005,
+  "validation_row": {
+    "t_base": 0.5,
+    "t_high": 0.9,
+    "m_high": 0.15,
+    "m_clarify": 0.1,
+    "m_pattern": 0.15,
+    "m_highrisk_pair": 0.1,
+    "bert_direct_rate": 0.8189867191342843,
+    "qwen_fallback_rate": 0.1559272011805214,
+    "clarification_rate": 0.025086079685194294,
+    "all_sample_accuracy_with_clarification_as_failure": 0.8652238071815052,
+    "all_sample_macro_f1_with_clarification_as_failure": 0.8419691299073606,
+    "non_clarified_accuracy": 0.8874873864783047,
+    "non_clarified_macro_f1": 0.8492994658295362,
+    "avg_latency_ms": 82.65469749139203,
+    "modeled_p99_latency_ms": 434.0,
+    "validation_policy_success_rate": 0.2727272727272727
+  }
+}

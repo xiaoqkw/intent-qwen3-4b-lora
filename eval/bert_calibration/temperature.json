@@ -1,0 +1,9 @@
+{
+  "temperature": 0.9774130582809448,
+  "num_validation_samples": 2033,
+  "calibration_type": "top_label_confidence",
+  "ece_before": 0.019460794638221156,
+  "ece_after": 0.0219183630189518,
+  "brier_before": 0.08181273937225342,
+  "brier_after": 0.08217351883649826
+}

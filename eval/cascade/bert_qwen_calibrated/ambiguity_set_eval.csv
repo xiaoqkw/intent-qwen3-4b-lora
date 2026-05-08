@@ -1,0 +1,8 @@
+﻿test_index,text,gold_intent,ambiguity_type,expected_policy,actual_policy,is_match
+7,我想要屏幕亮度的状态,general_quirky,ontology_overlap,need_clarification,bert_direct,False
+376,我能从萨莉亚意式餐厅点外卖吗,takeaway_order,order_vs_query_overlap,need_clarification,bert_direct,False
+528,这个月有几个台风,general_quirky,knowledge_vs_news_overlap,need_clarification,bert_direct,False
+859,谁赢得了今年的总统选举,qa_factoid,knowledge_vs_news_overlap,need_clarification,bert_direct,False
+1082,我朋友的生日是什么时候,general_quirky,ontology_overlap,need_clarification,bert_direct,False
+1236,给我待办事项清单,calendar_query,query_vs_action_overlap,need_clarification,bert_direct,False
+1324,为明天做计划,calendar_query,query_vs_action_overlap,need_clarification,bert_direct,False
