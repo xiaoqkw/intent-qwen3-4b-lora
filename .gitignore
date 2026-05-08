@@ -89,6 +89,12 @@ eval/*
 !eval/bert_calibration/reliability_diagram_before_after.png
 !eval/bert_calibration/temperature.json
 
+!eval/bert_exports/
+!eval/bert_exports/test/
+!eval/bert_exports/test/summary.json
+!eval/bert_exports/validation/
+!eval/bert_exports/validation/summary.json
+
 !eval/cascade/
 !eval/cascade/bert_qwen_calibrated/
 !eval/cascade/bert_qwen_calibrated/ambiguity_set_eval.csv
