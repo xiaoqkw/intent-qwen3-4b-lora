@@ -85,6 +85,7 @@ eval/*
 
 eval/**/predictions.jsonl
 eval/**/*debug*/
+intent_eval_merged_debug/
 
 !eval/evalscope_perf/
 !eval/evalscope_perf/**/
